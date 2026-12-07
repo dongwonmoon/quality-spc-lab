@@ -1,0 +1,14 @@
+[project]
+name = "quality-spc-lab"
+version = "0.1.0"
+description = "Practical SPC and process capability experiments on real manufacturing datasets"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "numpy",
+    "scipy",
+    "statsmodels",
+    "matplotlib",
+    "openpyxl",
+    "ipykernel",
+]

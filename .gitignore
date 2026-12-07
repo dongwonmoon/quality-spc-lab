@@ -1,0 +1,21 @@
+# Raw & processed datasets (KAMP 원본 데이터는 용량·재배포 제한으로 제외)
+*/data/raw/
+*/data/processed/
+*/report/*_payload.json
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.zip
+
+# Python / Jupyter
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
