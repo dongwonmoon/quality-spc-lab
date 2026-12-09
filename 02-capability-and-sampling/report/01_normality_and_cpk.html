@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0; font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif); color: var(--foreground); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px 10px 14px; margin-bottom: 10px; }
+  .h { font-size: 12.5px; font-weight: 700; margin: 0 0 3px 0; }
+  .sub { font-size: 10.5px; color: var(--muted-foreground); margin: 0 0 8px 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mini { border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px); padding: 7px 8px 4px 8px; background: color-mix(in srgb, var(--card) 92%, var(--foreground) 8%); }
+  .mh { font-size: 10.5px; font-weight: 700; margin: 0 0 2px 0; }
+  .ms { font-size: 9.5px; color: var(--muted-foreground); margin: 0 0 4px 0; line-height: 1.35; }
+  .leg { display: flex; gap: 14px; font-size: 10px; color: var(--muted-foreground); margin-bottom: 7px; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 4px; }
+  th { text-align: left; font-weight: 600; color: var(--muted-foreground); border-bottom: 1px solid var(--border); padding: 5px 6px; font-size: 9.5px; }
+  td { padding: 6px 6px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 4px; white-space: nowrap; }
+  .p-bad { background: color-mix(in srgb, var(--destructive) 18%, transparent); color: var(--destructive); }
+  .p-warn { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
+  .p-ok { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+  .note-bar { margin-top: 8px; padding: 7px 10px; border-radius: calc(var(--radius) - 2px); background: color-mix(in srgb, var(--warning) 10%, transparent); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); font-size: 10px; line-height: 1.45; color: var(--foreground); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="h">1) 먼저 분포 모양부터 확인 — 열처리 센서들은 "예쁜 정규분포(점선)"가 아니다</div>
+    <div class="sub">136개 배치 5분 점추출(n ≈ 9,800) 히스토그램 vs 같은 평균·표준편차의 정규분포 곡선(주황 점선)</div>
+    <div class="leg">
+      <span><span class="sw" style="background:var(--chart-2);opacity:0.75"></span>실제 데이터 히스토그램</span>
+      <span><span class="sw" style="background:var(--warning);height:2px;margin-bottom:2px"></span>교과서가 가정하는 정규분포</span>
+      <span><span class="sw" style="background:var(--destructive);height:2px;margin-bottom:2px"></span>예시 공정 공차 (LSL / USL)</span>
+    </div>
+    <div class="grid3">
+      <div class="mini">
+        <div class="mh">건조로 2존 (첨도 +6.5)</div>
+        <div class="ms">가운데 뾰족 + 양쪽 꼬리 두꺼움<br>예시 공차: 100 ± 1.5°C</div>
+        <svg id="p_d2" viewBox="0 0 210 112" style="width:100%;height:112px;display:block;"></svg>
+      </div>
+      <div class="mini">
+        <div class="mh">소입로 2존 (첨도 +7.1)</div>
+        <div class="ms">PID로 중앙 쏠림 + 25분 파동 꼬리<br>예시 공차: 860 ± 2.0°C</div>
+        <svg id="p_q2" viewBox="0 0 210 112" style="width:100%;height:112px;display:block;"></svg>
+      </div>
+      <div class="mini">
+        <div class="mh">소입 1존 OP (왜도 −1.41)</div>
+        <div class="ms">100% 최대출력 벽에 쏠린 비대칭<br>(히터 제어 출력 0~100%)</div>
+        <svg id="p_op1" viewBox="0 0 210 112" style="width:100%;height:112px;display:block;"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="h">2) 비정규 데이터에 교과서 Ppk를 그대로 쓰면 벌어지는 일 (예시 공차 기준 검증)</div>
+    <div class="sub">건조 2존은 교과서 Ppk = 1.35("합격 · 41 PPM")로 보이지만 실제 이탈률은 7,672 PPM(187배) · ISO 22514 비모수 Ppk(0.83)가 착시를 잡아냄</div>
+    <table>
+      <thead>
+        <tr>
+          <th>공정 변수 (예시 공차)</th>
+          <th class="num">교과서 정규 Ppk</th>
+          <th class="num">교과서 예측 이탈</th>
+          <th class="num">실제 관측 이탈</th>
+          <th class="num">ISO 비모수 Ppk</th>
+          <th class="num">실측 환산 Ppk</th>
+          <th>진단 (왜 틀렸나)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="note-bar">
+      <b>핵심 반전 (소입로 CP):</b> 극소수 극단값(0.167까지 급락)이 섞이면 <b>교과서 Ppk(0.25)도 비모수 Ppk(0.05)도 둘 다 무너집니다.</b>
+      따라서 수식을 고르기 전에 <b>① 히스토그램으로 모양·이상치 확인 → ② 원인별 층별화</b>가 항상 1순위입니다.
+    </div>
+  </div>
+
+<script>
+const PANELS = {"d2":{"meta":{"col":"\uac74\uc870\ub85c \uc628\ub3c4 2 Zone","label":"\uac74\uc870\ub85c 2\uc874 (100\u00b11.5\u00b0C)","n_5m":9800,"mean":100.0184,"sd":0.3652,"skew":-0.672,"kurt":6.518,"ad_stat":391.66,"lsl":98.5,"usl":101.5,"target":100.0,"tol":1.5,"ppk_norm":1.35,"ppk_iso":0.83,"ppk_emp":0.89,"pred_ppm_norm":40.9,"emp_ppm_1s":7671.9,"emp_ppm_5m":8571.4,"miss_ratio":187.4},"x":[98.28517,98.37226,98.45934,98.54642,98.63351,98.72059,98.80768,98.89476,98.98185,99.06893,99.15601,99.2431,99.33018,99.41727,99.50435,99.59144,99.67852,99.7656,99.85269,99.93977,100.02686,100.11394,100.20103,100.28811,100.37519,100.46228,100.54936,100.63645,100.72353,100.81062,100.8977,100.98478,101.07187,101.15895,101.24604,101.33312,101.42021,101.50729,101.59437,101.68146],"hist":[0.01761,0.02348,0.02583,0.02231,0.02935,0.02701,0.0317,0.03288,0.03053,0.03053,0.03992,0.05636,0.03992,0.07397,0.09511,0.13503,0.32993,0.67866,1.25164,1.9256,2.00544,1.61562,1.16123,0.66104,0.35224,0.17847,0.09863,0.10802,0.05401,0.05988,0.04579,0.04344,0.04579,0.05753,0.03757,0.03053,0.01879,0.00587,0.00352,0.00235],"norm":[1e-05,4e-05,0.00012,0.00032,0.00082,0.00198,0.00448,0.00961,0.01945,0.0372,0.06721,0.11473,0.185,0.28184,0.40562,0.5515,0.7084,0.85964,0.9855,1.06735,1.0921,1.05565,0.96402,0.83169,0.67785,0.52194,0.37967,0.26092,0.16939,0.1039,0.0602,0.03296,0.01704,0.00833,0.00384,0.00168,0.00069,0.00027,0.0001,3e-05]},"q2":{"meta":{"col":"\uc18c\uc785\ub85c \uc628\ub3c4 2 Zone","label":"\uc18c\uc785\ub85c 2\uc874 (860\u00b12.0\u00b0C)","n_5m":9800,"mean":860.0018,"sd":0.5577,"skew":-0.337,"kurt":7.077,"ad_stat":232.01,"lsl":858.0,"usl":862.0,"target":860.0,"tol":2.0,"ppk_norm":1.19,"ppk_iso":0.68,"ppk_emp":0.82,"pred_ppm_norm":335.9,"emp_ppm_1s":13576.0,"emp_ppm_5m":13469.4,"miss_ratio":40.4},"x":[857.24552,857.37348,857.50144,857.6294,857.75736,857.88533,858.01329,858.14125,858.26921,858.39717,858.52513,858.6531,858.78106,858.90902,859.03698,859.16494,859.2929,859.42087,859.54883,859.67679,859.80475,859.93271,860.06067,860.18863,860.3166,860.44456,860.57252,860.70048,860.82844,860.9564,861.08437,861.21233,861.34029,861.46825,861.59621,861.72417,861.85213,861.9801,862.10806,862.23602],"hist":[0.0032,0.0064,0.0088,0.0096,0.0088,0.012,0.0104,0.01441,0.02241,0.01521,0.01841,0.02641,0.03441,0.04482,0.08323,0.12645,0.16726,0.22728,0.34493,0.5506,0.84351,1.12361,1.21804,0.96835,0.68665,0.42015,0.25689,0.16246,0.10564,0.05842,0.04802,0.02641,0.03681,0.03041,0.02241,0.02001,0.0128,0.01761,0.0136,0.008],"norm":[0.0,1e-05,3e-05,8e-05,0.00022,0.00053,0.00124,0.00274,0.00574,0.0114,0.02149,0.03843,0.06518,0.10491,0.16018,0.23203,0.31888,0.41577,0.5143,0.60356,0.67199,0.70981,0.71132,0.67628,0.60999,0.52199,0.42378,0.32641,0.23852,0.16536,0.10876,0.06786,0.04018,0.02256,0.01202,0.00608,0.00291,0.00133,0.00057,0.00023]},"op1":{"meta":{"col":"\uc18c\uc7851\uc874 OP","label":"\uc18c\uc785 1\uc874 OP (0~100% \ucd9c\ub825)","n_5m":9834,"mean":75.5655,"sd":25.0003,"skew":-1.412,"kurt":1.619,"ad_stat":419.3},"x":[1.35487,3.85221,6.34956,8.8469,11.34425,13.84159,16.33894,18.83628,21.33363,23.83097,26.32832,28.82566,31.32301,33.82035,36.3177,38.81504,41.31239,43.80973,46.30708,48.80442,51.30177,53.79911,56.29646,58.79381,61.29115,63.7885,66.28584,68.78319,71.28053,73.77788,76.27522,78.77257,81.26991,83.76726,86.2646,88.76195,91.25929,93.75664,96.25398,98.75133],"hist":[0.01126,0.00424,0.00171,0.00143,0.00126,0.00086,0.00114,0.00131,0.00167,0.00118,0.00122,0.00147,0.00147,0.00131,0.00175,0.00253,0.00175,0.0022,0.0033,0.0042,0.00751,0.01236,0.01134,0.00767,0.00751,0.00722,0.00808,0.01004,0.01199,0.01395,0.01681,0.02093,0.02199,0.02272,0.02097,0.01917,0.01693,0.01412,0.01554,0.08629],"norm":[0.00019,0.00026,0.00035,0.00045,0.00059,0.00076,0.00096,0.00122,0.00152,0.00188,0.00229,0.00278,0.00333,0.00396,0.00465,0.00542,0.00624,0.00712,0.00805,0.009,0.00996,0.01092,0.01186,0.01274,0.01356,0.01428,0.0149,0.01538,0.01572,0.01592,0.01595,0.01583,0.01555,0.01512,0.01456,0.01388,0.0131,0.01225,0.01133,0.01038]}};
+const COMP = [{"col":"\uac74\uc870\ub85c \uc628\ub3c4 2 Zone","label":"\uac74\uc870\ub85c 2\uc874 (100\u00b11.5\u00b0C)","n_5m":9800,"mean":100.0184,"sd":0.3652,"skew":-0.672,"kurt":6.518,"ad_stat":391.66,"lsl":98.5,"usl":101.5,"target":100.0,"tol":1.5,"ppk_norm":1.35,"ppk_iso":0.83,"ppk_emp":0.89,"pred_ppm_norm":40.9,"emp_ppm_1s":7671.9,"emp_ppm_5m":8571.4,"miss_ratio":187.4},{"col":"\uc18c\uc785\ub85c \uc628\ub3c4 2 Zone","label":"\uc18c\uc785\ub85c 2\uc874 (860\u00b12.0\u00b0C)","n_5m":9800,"mean":860.0018,"sd":0.5577,"skew":-0.337,"kurt":7.077,"ad_stat":232.01,"lsl":858.0,"usl":862.0,"target":860.0,"tol":2.0,"ppk_norm":1.19,"ppk_iso":0.68,"ppk_emp":0.82,"pred_ppm_norm":335.9,"emp_ppm_1s":13576.0,"emp_ppm_5m":13469.4,"miss_ratio":40.4},{"col":"\uc18c\uc785\ub85c \uc628\ub3c4 1 Zone","label":"\uc18c\uc785\ub85c 1\uc874 (860\u00b110\u00b0C)","n_5m":9811,"mean":859.2041,"sd":3.6432,"skew":0.292,"kurt":5.499,"ad_stat":466.9,"lsl":850.0,"usl":870.0,"target":860.0,"tol":10.0,"ppk_norm":0.84,"ppk_iso":0.58,"ppk_emp":0.69,"pred_ppm_norm":7283.5,"emp_ppm_1s":39590.9,"emp_ppm_5m":39751.3,"miss_ratio":5.4},{"col":"\uc18c\uc785\ub85c CP \uac12","label":"\uc18c\uc785\ub85c CP (0.45\u00b10.015)","n_5m":9865,"mean":0.4489,"sd":0.0186,"skew":-13.946,"kurt":259.34,"ad_stat":2440.97,"lsl":0.435,"usl":0.465,"target":0.45,"tol":0.015,"ppk_norm":0.25,"ppk_iso":0.05,"ppk_emp":0.81,"pred_ppm_norm":420543.3,"emp_ppm_1s":15622.9,"emp_ppm_5m":15813.5,"miss_ratio":0.0}];
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k,v] of Object.entries(attrs||{})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function drawHist(svgId, key) {
+  const svg = document.getElementById(svgId);
+  const d = PANELS[key];
+  const W=210, H=112, ml=8, mr=8, mt=8, mb=18, pw=W-ml-mr, ph=H-mt-mb;
+  const xmin = d.x[0], xmax = d.x[d.x.length-1];
+  const ymax = Math.max(...d.hist, ...d.norm) * 1.08;
+  const xs = v => ml + ((v-xmin)/(xmax-xmin))*pw;
+  const ys = v => mt + ph - (v/ymax)*ph;
+  const bw = pw / d.x.length;
+
+  // Baseline
+  svg.appendChild(el('line', {x1:ml, y1:mt+ph, x2:W-mr, y2:mt+ph, stroke:'var(--border)'}));
+
+  // Bars
+  d.x.forEach((xv, i) => {
+    const x = xs(xv) - bw/2;
+    const h = (d.hist[i]/ymax)*ph;
+    const outSpec = (d.meta.lsl !== undefined) && (xv < d.meta.lsl || xv > d.meta.usl);
+    svg.appendChild(el('rect', {
+      x: Math.max(ml, x), y: mt+ph-h, width: Math.max(1.2, bw-0.6), height: h,
+      fill: outSpec ? 'var(--destructive)' : 'var(--chart-2)',
+      'fill-opacity': outSpec ? 0.9 : 0.65
+    }));
+  });
+
+  // Normal curve
+  const pts = d.x.map((xv, i) => `${xs(xv).toFixed(1)},${ys(d.norm[i]).toFixed(1)}`).join(' ');
+  svg.appendChild(el('polyline', {fill:'none', stroke:'var(--warning)', 'stroke-width':1.5, 'stroke-dasharray':'4,2', points:pts}));
+
+  // Spec lines
+  if (d.meta.lsl !== undefined) {
+    [d.meta.lsl, d.meta.usl].forEach(sv => {
+      const x = xs(sv);
+      svg.appendChild(el('line', {x1:x, y1:mt, x2:x, y2:mt+ph, stroke:'var(--destructive)', 'stroke-width':1.1, 'stroke-dasharray':'2,2'}));
+    });
+    svg.appendChild(el('text', {x:xs(d.meta.lsl), y:H-4, 'text-anchor':'middle', 'font-size':8.5, fill:'var(--destructive)'}, d.meta.lsl));
+    svg.appendChild(el('text', {x:xs(d.meta.target), y:H-4, 'text-anchor':'middle', 'font-size':8.5, fill:'var(--muted-foreground)'}, d.meta.target));
+    svg.appendChild(el('text', {x:xs(d.meta.usl), y:H-4, 'text-anchor':'middle', 'font-size':8.5, fill:'var(--destructive)'}, d.meta.usl));
+  } else {
+    [0, 50, 100].forEach((tv, idx) => {
+      const anc = idx===0?'start':idx===2?'end':'middle';
+      svg.appendChild(el('text', {x:xs(tv), y:H-4, 'text-anchor':anc, 'font-size':8.5, fill:'var(--muted-foreground)'}, tv+'%'));
+    });
+  }
+}
+
+drawHist('p_d2', 'd2');
+drawHist('p_q2', 'q2');
+drawHist('p_op1', 'op1');
+
+// Table
+const tbody = document.getElementById('tbody');
+const diagMap = {
+  "건조로 온도 2 Zone": ['p-bad', '187배 과소예측 (거짓 합격)'],
+  "소입로 온도 2 Zone": ['p-bad', '40배 과소예측 (꼬리 두꺼움)'],
+  "소입로 온도 1 Zone": ['p-warn', '5.4배 과소예측 (열충격 꼬리)'],
+  "소입로 CP 값": ['p-warn', '27배 과대경고 (극단값 혼입)'],
+};
+COMP.forEach(r => {
+  const [cls, txt] = diagMap[r.col];
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><b>${r.label}</b></td>
+    <td class="num" style="color:${r.ppk_norm>=1.33?'var(--success)':'var(--foreground)'};font-weight:700">${r.ppk_norm.toFixed(2)}</td>
+    <td class="num">${Math.round(r.pred_ppm_norm).toLocaleString()} PPM</td>
+    <td class="num"><b>${Math.round(r.emp_ppm_1s).toLocaleString()} PPM</b></td>
+    <td class="num" style="color:var(--chart-1);font-weight:700">${r.ppk_iso.toFixed(2)}</td>
+    <td class="num">${r.ppk_emp.toFixed(2)}</td>
+    <td><span class="pill ${cls}">${txt}</span></td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
