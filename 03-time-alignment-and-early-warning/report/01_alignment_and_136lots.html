@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Episode 3 (1/2) · -80분 시간 정렬 및 136개 로트 빈 컨베이어 검증</title>
+  <style>
+    /* Catppuccin Frappé Dark Palette (standalone offline-safe) */
+    :root {
+      --base: #303446;
+      --mantle: #292c3c;
+      --crust: #232634;
+      --surface0: #414559;
+      --surface1: #51576d;
+      --surface2: #626880;
+      --text: #c6d0f5;
+      --subtext1: #b5bfe2;
+      --subtext0: #a5adce;
+      --overlay1: #838ba7;
+      --blue: #8caaee;
+      --peach: #ef9f76;
+      --green: #a6d189;
+      --red: #e78284;
+      --yellow: #e5c890;
+      --mauve: #ca9ee6;
+      --teal: #81c8be;
+      --sky: #99d1db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 18px 28px;
+      background: var(--base);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    header { padding-bottom: 10px; border-bottom: 1px solid var(--surface1); }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    header p { margin: 4px 0 0; font-size: 12.5px; color: var(--subtext0); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .kpi {
+      background: var(--mantle);
+      border: 1px solid var(--surface0);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi .lbl { font-size: 11.5px; color: var(--subtext0); }
+    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 11.5px; color: var(--overlay1); margin-top: 2px; }
+    .card {
+      background: var(--mantle);
+      border: 1px solid var(--surface0);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .card-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--subtext0); }
+    .readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--subtext1);
+      background: var(--base);
+      border: 1px solid var(--surface0);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--subtext0); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+    .sw-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+    .sw-dash { display: inline-block; width: 14px; height: 0; border-top: 2px dashed; }
+    canvas { display: block; width: 100%; }
+    .note {
+      font-size: 12px;
+      color: var(--subtext1);
+      background: var(--base);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 6px 6px 0;
+      padding: 8px 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app"></div>
+
+  <script>
+    const SPEC = {"title":"Episode 3 (1/2) · -80분 시간 정렬 및 136개 로트 빈 컨베이어 검증","subtitle":"소입로(0분) → 건조로(+76~80분) 시차 복원 후 136개 로트 온도폭 vs 불량률(PPM) 및 시기별 OP 급락 비중","kpis":[{"label":"7개월 CCF 피크 (lag=+76분)","value":"r = +0.72","sub":"lag=0분은 r=+0.06","color":"peach"},{"label":"빈 컨베이어 발생 로트","value":"93.4%","sub":"예외가 아닌 일상 현상 (OP<20%, 3분↑)","color":"blue"},{"label":"3~6월 소입1존폭 ↔ PPM","value":"+0.07 → +0.25","sub":"-80분 정렬 시 유의 복원 (p=0.015)","color":"green"},{"label":"이상 8개 분화 (25°C 기준)","value":"연속 5/5 · 단발 0/3","sub":"단, 정상 로트 25.8%도 25°C 이상","color":"red"}],"charts":[{"type":"scatter","title":"1) 136개 로트: -80분 정렬 소입 1존 온도폭(P99−P01) vs 불량률(PPM)","subtitle":"빨강=연속 대형 사고 5개(#64·65·108~110) · 노랑=단발 이상 3개(#22·58·101) · 파랑=정상 로트","xLabel":"소입1존 온도폭(°C)","yLabel":"불량률(PPM)","xRange":[6,36],"yRange":[0,4000],"xDec":0,"yDec":0,"height":300,"legend":[{"label":"연속 대형 사고 5개 (25.1~28.0°C)","color":"red"},{"label":"단발 이상 3개 (19.4~23.1°C)","color":"yellow"},{"label":"정상 로트","color":"blue"}],"points":[{"x":22.34,"y":197.9,"color":"blue","r":4.0,"label":"#1 (01-03)"},{"x":19.08,"y":334.4,"color":"blue","r":4.0,"label":"#2 (01-03)"},{"x":17.65,"y":503.0,"color":"blue","r":4.0,"label":"#3 (01-04)"},{"x":11.24,"y":173.9,"color":"blue","r":4.0,"label":"#4 (01-05)"},{"x":21.94,"y":133.5,"color":"blue","r":4.0,"label":"#5 (01-06)"},{"x":14.3,"y":50.3,"color":"blue","r":4.0,"label":"#6 (01-06)"},{"x":15.34,"y":0.0,"color":"blue","r":4.0,"label":"#7 (01-07)"},{"x":15.7,"y":200.5,"color":"blue","r":4.0,"label":"#8 (01-10)"},{"x":14.13,"y":89.1,"color":"blue","r":4.0,"label":"#9 (01-12)"},{"x":10.91,"y":99.9,"color":"blue","r":4.0,"label":"#11 (01-15)"},{"x":17.7,"y":22.3,"color":"blue","r":4.0,"label":"#12 (01-17)"},{"x":13.6,"y":55.7,"color":"blue","r":4.0,"label":"#13 (01-20)"},{"x":14.27,"y":11.2,"color":"blue","r":4.0,"label":"#14 (01-25)"},{"x":22.65,"y":519.6,"color":"blue","r":4.0,"label":"#15 (02-16)"},{"x":18.49,"y":533.5,"color":"blue","r":4.0,"label":"#16 (02-17)"},{"x":22.11,"y":509.4,"color":"blue","r":4.0,"label":"#17 (02-19)"},{"x":12.86,"y":423.8,"color":"blue","r":4.0,"label":"#18 (02-19)"},{"x":17.4,"y":616.8,"color":"blue","r":4.0,"label":"#19 (02-21)"},{"x":18.32,"y":308.1,"color":"blue","r":4.0,"label":"#20 (02-26)"},{"x":14.64,"y":110.0,"color":"blue","r":4.0,"label":"#21 (02-27)"},{"x":19.36,"y":2479.6,"color":"yellow","r":6.5,"label":"#22 (02-28)"},{"x":21.49,"y":199.8,"color":"blue","r":4.0,"label":"#23 (03-01)"},{"x":16.02,"y":219.9,"color":"blue","r":4.0,"label":"#24 (03-01)"},{"x":13.97,"y":33.4,"color":"blue","r":4.0,"label":"#25 (03-04)"},{"x":14.38,"y":66.8,"color":"blue","r":4.0,"label":"#26 (03-05)"},{"x":17.96,"y":33.5,"color":"blue","r":4.0,"label":"#27 (03-08)"},{"x":10.7,"y":396.2,"color":"blue","r":4.0,"label":"#28 (03-08)"},{"x":24.09,"y":108.9,"color":"blue","r":4.0,"label":"#29 (03-10)"},{"x":16.86,"y":290.8,"color":"blue","r":4.0,"label":"#30 (03-10)"},{"x":18.64,"y":468.8,"color":"blue","r":4.0,"label":"#31 (03-10)"},{"x":15.5,"y":93.7,"color":"blue","r":4.0,"label":"#32 (03-11)"},{"x":20.71,"y":457.7,"color":"blue","r":4.0,"label":"#33 (03-12)"},{"x":15.14,"y":88.0,"color":"blue","r":4.0,"label":"#34 (03-15)"},{"x":22.0,"y":631.2,"color":"blue","r":4.0,"label":"#35 (03-16)"},{"x":11.48,"y":376.1,"color":"blue","r":4.0,"label":"#36 (03-17)"},{"x":13.47,"y":178.1,"color":"blue","r":4.0,"label":"#37 (03-18)"},{"x":29.04,"y":188.6,"color":"blue","r":4.0,"label":"#38 (03-23)"},{"x":28.97,"y":329.5,"color":"blue","r":4.0,"label":"#39 (03-23)"},{"x":22.94,"y":227.5,"color":"blue","r":4.0,"label":"#41 (03-28)"},{"x":16.22,"y":133.4,"color":"blue","r":4.0,"label":"#42 (03-29)"},{"x":29.86,"y":714.4,"color":"blue","r":4.0,"label":"#43 (03-29)"},{"x":21.16,"y":370.0,"color":"blue","r":4.0,"label":"#44 (03-30)"},{"x":14.19,"y":197.8,"color":"blue","r":4.0,"label":"#45 (03-31)"},{"x":22.79,"y":22.6,"color":"blue","r":4.0,"label":"#46 (04-01)"},{"x":10.71,"y":132.1,"color":"blue","r":4.0,"label":"#47 (04-01)"},{"x":20.75,"y":102.2,"color":"blue","r":4.0,"label":"#48 (04-02)"},{"x":20.63,"y":213.5,"color":"blue","r":4.0,"label":"#49 (04-02)"},{"x":22.52,"y":407.1,"color":"blue","r":4.0,"label":"#50 (04-05)"},{"x":23.89,"y":647.7,"color":"blue","r":4.0,"label":"#51 (04-05)"},{"x":30.42,"y":200.5,"color":"blue","r":4.0,"label":"#52 (04-05)"},{"x":28.19,"y":803.8,"color":"blue","r":4.0,"label":"#53 (04-06)"},{"x":25.29,"y":733.9,"color":"blue","r":4.0,"label":"#54 (04-07)"},{"x":23.76,"y":603.0,"color":"blue","r":4.0,"label":"#55 (04-08)"},{"x":13.46,"y":462.1,"color":"blue","r":4.0,"label":"#56 (04-08)"},{"x":19.0,"y":337.1,"color":"blue","r":4.0,"label":"#57 (04-09)"},{"x":23.09,"y":1091.9,"color":"yellow","r":6.5,"label":"#58 (04-11)"},{"x":16.66,"y":334.0,"color":"blue","r":4.0,"label":"#59 (04-13)"},{"x":21.69,"y":448.6,"color":"blue","r":4.0,"label":"#60 (04-13)"},{"x":24.66,"y":581.5,"color":"blue","r":4.0,"label":"#61 (04-14)"},{"x":27.37,"y":301.1,"color":"blue","r":4.0,"label":"#62 (04-14)"},{"x":28.79,"y":456.1,"color":"blue","r":4.0,"label":"#63 (04-16)"},{"x":25.69,"y":3685.1,"color":"red","r":6.5,"label":"#64 (04-18)"},{"x":28.0,"y":2213.7,"color":"red","r":6.5,"label":"#65 (04-18)"},{"x":24.27,"y":639.3,"color":"blue","r":4.0,"label":"#67 (04-22)"},{"x":26.26,"y":404.7,"color":"blue","r":4.0,"label":"#68 (04-23)"},{"x":21.22,"y":154.7,"color":"blue","r":4.0,"label":"#69 (04-23)"},{"x":23.6,"y":66.2,"color":"blue","r":4.0,"label":"#70 (04-25)"},{"x":25.06,"y":67.2,"color":"blue","r":4.0,"label":"#71 (04-25)"},{"x":25.32,"y":268.8,"color":"blue","r":4.0,"label":"#72 (04-26)"},{"x":21.45,"y":199.8,"color":"blue","r":4.0,"label":"#73 (04-27)"},{"x":18.85,"y":199.1,"color":"blue","r":4.0,"label":"#74 (04-27)"},{"x":23.8,"y":230.3,"color":"blue","r":4.0,"label":"#75 (04-28)"},{"x":29.93,"y":636.7,"color":"blue","r":4.0,"label":"#76 (04-28)"},{"x":33.73,"y":733.5,"color":"blue","r":4.0,"label":"#77 (04-29)"},{"x":19.64,"y":226.3,"color":"blue","r":4.0,"label":"#79 (05-02)"},{"x":21.03,"y":631.4,"color":"blue","r":4.0,"label":"#80 (05-02)"},{"x":21.78,"y":166.0,"color":"blue","r":4.0,"label":"#81 (05-03)"},{"x":13.47,"y":131.8,"color":"blue","r":4.0,"label":"#82 (05-04)"},{"x":22.62,"y":175.0,"color":"blue","r":4.0,"label":"#83 (05-05)"},{"x":26.45,"y":175.9,"color":"blue","r":4.0,"label":"#84 (05-09)"},{"x":25.52,"y":244.4,"color":"blue","r":4.0,"label":"#85 (05-10)"},{"x":22.8,"y":376.4,"color":"blue","r":4.0,"label":"#86 (05-11)"},{"x":27.53,"y":110.5,"color":"blue","r":4.0,"label":"#87 (05-12)"},{"x":31.28,"y":541.2,"color":"blue","r":4.0,"label":"#88 (05-13)"},{"x":25.51,"y":598.1,"color":"blue","r":4.0,"label":"#89 (05-16)"},{"x":7.73,"y":132.0,"color":"blue","r":4.0,"label":"#90 (05-16)"},{"x":28.0,"y":796.6,"color":"blue","r":4.0,"label":"#91 (05-17)"},{"x":28.49,"y":332.2,"color":"blue","r":4.0,"label":"#92 (05-18)"},{"x":23.26,"y":0.0,"color":"blue","r":4.0,"label":"#93 (05-18)"},{"x":22.33,"y":62.1,"color":"blue","r":4.0,"label":"#94 (05-19)"},{"x":23.21,"y":77.5,"color":"blue","r":4.0,"label":"#95 (05-20)"},{"x":19.1,"y":26.7,"color":"blue","r":4.0,"label":"#96 (05-23)"},{"x":26.86,"y":221.2,"color":"blue","r":4.0,"label":"#97 (05-30)"},{"x":24.89,"y":185.1,"color":"blue","r":4.0,"label":"#98 (05-30)"},{"x":28.49,"y":206.4,"color":"blue","r":4.0,"label":"#99 (05-31)"},{"x":27.28,"y":280.2,"color":"blue","r":4.0,"label":"#100 (05-31)"},{"x":21.09,"y":1032.7,"color":"yellow","r":6.5,"label":"#101 (06-03)"},{"x":33.51,"y":199.4,"color":"blue","r":4.0,"label":"#102 (06-03)"},{"x":20.9,"y":116.4,"color":"blue","r":4.0,"label":"#103 (06-05)"},{"x":19.26,"y":167.1,"color":"blue","r":4.0,"label":"#104 (06-07)"},{"x":28.01,"y":132.8,"color":"blue","r":4.0,"label":"#105 (06-07)"},{"x":26.86,"y":80.0,"color":"blue","r":4.0,"label":"#106 (06-07)"},{"x":26.5,"y":44.2,"color":"blue","r":4.0,"label":"#107 (06-10)"},{"x":25.13,"y":895.5,"color":"red","r":6.5,"label":"#108 (06-13)"},{"x":27.29,"y":1990.4,"color":"red","r":6.5,"label":"#109 (06-14)"},{"x":27.53,"y":1727.1,"color":"red","r":6.5,"label":"#110 (06-15)"},{"x":13.6,"y":869.6,"color":"blue","r":4.0,"label":"#111 (06-16)"},{"x":18.67,"y":110.5,"color":"blue","r":4.0,"label":"#112 (06-18)"},{"x":26.94,"y":55.2,"color":"blue","r":4.0,"label":"#113 (06-21)"},{"x":30.03,"y":83.5,"color":"blue","r":4.0,"label":"#114 (06-24)"},{"x":24.21,"y":105.8,"color":"blue","r":4.0,"label":"#115 (06-24)"},{"x":22.37,"y":198.7,"color":"blue","r":4.0,"label":"#116 (06-25)"},{"x":23.4,"y":281.6,"color":"blue","r":4.0,"label":"#117 (06-28)"},{"x":12.72,"y":131.1,"color":"blue","r":4.0,"label":"#118 (06-28)"},{"x":25.57,"y":202.7,"color":"blue","r":4.0,"label":"#119 (06-29)"},{"x":25.54,"y":198.4,"color":"blue","r":4.0,"label":"#120 (06-29)"},{"x":15.65,"y":66.4,"color":"blue","r":4.0,"label":"#121 (06-30)"},{"x":29.58,"y":219.5,"color":"blue","r":4.0,"label":"#122 (06-30)"},{"x":22.69,"y":166.9,"color":"blue","r":4.0,"label":"#123 (07-01)"},{"x":22.78,"y":133.4,"color":"blue","r":4.0,"label":"#124 (07-04)"},{"x":21.92,"y":283.1,"color":"blue","r":4.0,"label":"#125 (07-05)"},{"x":15.07,"y":768.0,"color":"blue","r":4.0,"label":"#126 (07-12)"},{"x":17.97,"y":664.6,"color":"blue","r":4.0,"label":"#127 (07-12)"},{"x":17.01,"y":64.8,"color":"blue","r":4.0,"label":"#128 (07-12)"},{"x":8.93,"y":136.5,"color":"blue","r":4.0,"label":"#129 (07-13)"},{"x":13.31,"y":398.2,"color":"blue","r":4.0,"label":"#130 (07-13)"},{"x":11.28,"y":175.6,"color":"blue","r":4.0,"label":"#131 (07-13)"},{"x":12.11,"y":274.1,"color":"blue","r":4.0,"label":"#132 (07-14)"},{"x":13.53,"y":266.8,"color":"blue","r":4.0,"label":"#133 (07-15)"},{"x":14.1,"y":292.7,"color":"blue","r":4.0,"label":"#134 (07-18)"},{"x":13.59,"y":297.5,"color":"blue","r":4.0,"label":"#135 (07-18)"},{"x":18.59,"y":0.0,"color":"blue","r":4.0,"label":"#136 (07-19)"}],"note":"연속 대형 사고 5개는 모두 25°C 이상에 몰렸으나 정상 로트 32/124(25.8%)도 25°C 이상이라 단독 로트 차단 기준으로는 비용이 과다합니다."},{"type":"bar","title":"2) 시기별 '빈 컨베이어(OP < 20%)' 시간 비중 중앙값 (%)","subtitle":"3~6월 조업 구간 이동(Regime Shift)의 실체 — 투입 끊김 비중이 1.8배 증가했다가 7월 복귀","x":["1~2월 (#1~25)","3~6월 (#26~125)","7월 (#126~136)"],"y":[4.1,7.2,4.4],"colors":["green","peach","blue"],"yDec":1,"yUnit":"%","height":240,"note":"1~2월(4.1%) → 3~6월(7.2%) → 7월(4.4%). 현장 보전·작업 일지가 없으므로 실제 원인(공급기 노후화 vs 품종 교체 빈도)은 현장 확인이 필요합니다."}]};
+
+    const PALETTE = {
+      peach: "#ef9f76",
+      blue: "#8caaee",
+      green: "#a6d189",
+      red: "#e78284",
+      yellow: "#e5c890",
+      mauve: "#ca9ee6",
+      teal: "#81c8be",
+      sky: "#99d1db",
+      text: "#c6d0f5",
+      subtext: "#a5adce",
+      grid: "#414559",
+      ref: "#838ba7",
+      card: "#292c3c",
+    };
+    const AUTO_COLORS = [PALETTE.peach, PALETTE.blue, PALETTE.green, PALETTE.mauve, PALETTE.yellow, PALETTE.red, PALETTE.teal];
+    const resolveColor = (c, idx) => PALETTE[c] || c || AUTO_COLORS[idx % AUTO_COLORS.length];
+
+    function prepCanvas(canvas, cssH) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.parentElement.clientWidth || 720;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.height = cssH + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h: cssH };
+    }
+
+    function niceExtent(vals, padRatio = 0.08) {
+      const clean = vals.filter((v) => v != null && Number.isFinite(v));
+      if (!clean.length) return [0, 1];
+      let lo = Math.min(...clean), hi = Math.max(...clean);
+      if (lo === hi) { lo -= 1; hi += 1; }
+      const pad = (hi - lo) * padRatio;
+      return [lo - pad, hi + pad];
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (v == null || !Number.isFinite(v)) return "-";
+      return Math.abs(v) >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: dec }) : Number(v.toFixed(dec)).toString();
+    }
+
+    function drawLineChart(canvas, chart, hoverIdx, readoutEl) {
+      const h = chart.height || 260;
+      const { ctx, w } = prepCanvas(canvas, h);
+      const xLabels = chart.x || [];
+      const n = xLabels.length;
+      if (!n) return;
+
+      const series = chart.series || [];
+      const hasRight = series.some((s) => s.axis === "right");
+      const pad = { top: 22, right: hasRight ? 58 : 20, bottom: 32, left: 58 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const leftVals = series.filter((s) => s.axis !== "right").flatMap((s) => s.y);
+      const rightVals = series.filter((s) => s.axis === "right").flatMap((s) => s.y);
+      const [lMin, lMax] = chart.yLeftRange || niceExtent(leftVals);
+      const [rMin, rMax] = chart.yRightRange || niceExtent(rightVals);
+
+      const xOf = (i) => pad.left + (n === 1 ? pw / 2 : (i / (n - 1)) * pw);
+      const yL = (v) => pad.top + ph - ((v - lMin) / (lMax - lMin)) * ph;
+      const yR = (v) => pad.top + ph - ((v - rMin) / (rMax - rMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+
+      // Horizontal grid & Y ticks
+      const steps = 4;
+      for (let k = 0; k <= steps; k++) {
+        const f = k / steps;
+        const y = pad.top + ph * (1 - f);
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.subtext;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fmtNum(lMin + (lMax - lMin) * f, chart.yLeftDec ?? 1) + (chart.yLeftUnit || ""), pad.left - 8, y);
+
+        if (hasRight) {
+          ctx.textAlign = "left";
+          ctx.fillText(fmtNum(rMin + (rMax - rMin) * f, chart.yRightDec ?? 1) + (chart.yRightUnit || ""), pad.left + pw + 8, y);
+        }
+      }
+
+      // Reference horizontal lines
+      (chart.hlines || []).forEach((hl) => {
+        const yFn = hl.axis === "right" ? yR : yL;
+        const y = yFn(hl.y);
+        if (y < pad.top || y > pad.top + ph) return;
+        ctx.save();
+        ctx.strokeStyle = resolveColor(hl.color || "ref");
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+        if (hl.label) {
+          ctx.fillStyle = resolveColor(hl.color || "subtext");
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(hl.label, pad.left + pw - 4, y - 3);
+        }
+        ctx.restore();
+      });
+
+      // X ticks
+      const xStep = Math.max(1, Math.floor(n / 6));
+      ctx.fillStyle = PALETTE.subtext;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let i = 0; i < n; i += xStep) {
+        ctx.fillText(String(xLabels[i]), xOf(i), pad.top + ph + 10);
+      }
+
+      // Draw series
+      series.forEach((s, si) => {
+        const col = resolveColor(s.color, si);
+        const yFn = s.axis === "right" ? yR : yL;
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = s.width || 2.3;
+        ctx.lineJoin = "round";
+        if (s.dashed) ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        let started = false;
+        s.y.forEach((v, i) => {
+          if (v == null) { started = false; return; }
+          const x = xOf(i), y = yFn(v);
+          if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+        });
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Hover crosshair
+      if (hoverIdx >= 0 && hoverIdx < n) {
+        const x = xOf(hoverIdx);
+        ctx.save();
+        ctx.strokeStyle = PALETTE.ref;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + ph);
+        ctx.stroke();
+        ctx.restore();
+
+        const parts = [String(xLabels[hoverIdx])];
+        series.forEach((s, si) => {
+          const v = s.y[hoverIdx];
+          if (v == null) return;
+          const col = resolveColor(s.color, si);
+          const yFn = s.axis === "right" ? yR : yL;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x, yFn(v), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          parts.push(`${s.name}: ${fmtNum(v, s.dec ?? 2)}${s.unit || ""}`);
+        });
+        readoutEl.textContent = parts.join("  |  ");
+      }
+    }
+
+    function drawBarChart(canvas, chart, hoverIdx, readoutEl) {
+      const h = chart.height || 240;
+      const { ctx, w } = prepCanvas(canvas, h);
+      const labels = chart.x || [];
+      const vals = chart.y || [];
+      const n = labels.length;
+      if (!n) return;
+
+      const pad = { top: 24, right: 20, bottom: 36, left: 58 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const [yMin, yMax] = chart.yRange || [Math.min(0, ...vals), Math.max(...vals) * 1.15 || 1];
+      const yOf = (v) => pad.top + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+
+      for (let k = 0; k <= 4; k++) {
+        const f = k / 4;
+        const y = pad.top + ph * (1 - f);
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.subtext;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fmtNum(yMin + (yMax - yMin) * f, chart.yDec ?? 1) + (chart.yUnit || ""), pad.left - 8, y);
+      }
+
+      const slot = pw / n;
+      const bw = Math.max(8, Math.min(48, slot * 0.62));
+      const yZero = yOf(0);
+
+      vals.forEach((v, i) => {
+        const cx = pad.left + slot * (i + 0.5);
+        const col = resolveColor((chart.colors && chart.colors[i]) || chart.color || "blue", i);
+        const yTop = Math.min(yOf(v), yZero);
+        const bh = Math.max(1, Math.abs(yOf(v) - yZero));
+
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.globalAlpha = hoverIdx === i ? 1 : 0.82;
+        ctx.beginPath();
+        ctx.roundRect(cx - bw / 2, yTop, bw, bh, [4, 4, 0, 0]);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = PALETTE.subtext;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(String(labels[i]), cx, pad.top + ph + 10);
+
+        if (n <= 12) {
+          ctx.fillStyle = PALETTE.text;
+          ctx.textBaseline = "bottom";
+          ctx.fillText(fmtNum(v, chart.yDec ?? 1) + (chart.yUnit || ""), cx, yTop - 4);
+        }
+      });
+
+      if (hoverIdx >= 0 && hoverIdx < n) {
+        readoutEl.textContent = `${labels[hoverIdx]}  |  ${fmtNum(vals[hoverIdx], chart.yDec ?? 2)}${chart.yUnit || ""}`;
+      }
+    }
+
+    function drawScatterChart(canvas, chart, hoverPos, readoutEl) {
+      const h = chart.height || 260;
+      const { ctx, w } = prepCanvas(canvas, h);
+      const pts = chart.points || [];
+      if (!pts.length) return;
+
+      const pad = { top: 20, right: 22, bottom: 36, left: 60 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const [xMin, xMax] = chart.xRange || niceExtent(pts.map((p) => p.x));
+      const [yMin, yMax] = chart.yRange || niceExtent(pts.map((p) => p.y));
+      const xOf = (v) => pad.left + ((v - xMin) / (xMax - xMin)) * pw;
+      const yOf = (v) => pad.top + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+
+      for (let k = 0; k <= 4; k++) {
+        const f = k / 4;
+        const y = pad.top + ph * (1 - f);
+        ctx.strokeStyle = PALETTE.grid;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+
+        ctx.fillStyle = PALETTE.subtext;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fmtNum(yMin + (yMax - yMin) * f, chart.yDec ?? 1), pad.left - 8, y);
+
+        const x = pad.left + pw * f;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(fmtNum(xMin + (xMax - xMin) * f, chart.xDec ?? 1), x, pad.top + ph + 10);
+      }
+
+      let nearest = null, bestD = 18;
+      pts.forEach((p, idx) => {
+        const px = xOf(p.x), py = yOf(p.y);
+        if (hoverPos) {
+          const d = Math.hypot(px - hoverPos.x, py - hoverPos.y);
+          if (d < bestD) { bestD = d; nearest = { p, px, py }; }
+        }
+        ctx.save();
+        ctx.fillStyle = resolveColor(p.color || "blue", idx);
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r || 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      if (nearest) {
+        ctx.strokeStyle = PALETTE.text;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(nearest.px, nearest.py, (nearest.p.r || 4.5) + 3, 0, Math.PI * 2);
+        ctx.stroke();
+        const lbl = nearest.p.label ? `${nearest.p.label}  |  ` : "";
+        readoutEl.textContent = `${lbl}${chart.xLabel || "X"}: ${fmtNum(nearest.p.x, 2)} · ${chart.yLabel || "Y"}: ${fmtNum(nearest.p.y, 2)}`;
+      }
+    }
+
+    function mount() {
+      const app = document.getElementById("app");
+      app.innerHTML = "";
+
+      const header = document.createElement("header");
+      header.innerHTML = `<h1>${SPEC.title || "Quality SPC Lab"}</h1>${SPEC.subtitle ? `<p>${SPEC.subtitle}</p>` : ""}`;
+      app.appendChild(header);
+
+      if (SPEC.kpis && SPEC.kpis.length) {
+        const kpis = document.createElement("div");
+        kpis.className = "kpis";
+        SPEC.kpis.forEach((k) => {
+          const el = document.createElement("div");
+          el.className = "kpi";
+          const col = k.color ? resolveColor(k.color) : PALETTE.text;
+          el.innerHTML = `<div class="lbl">${k.label}</div><div class="val" style="color:${col}">${k.value}</div>${k.sub ? `<div class="sub">${k.sub}</div>` : ""}`;
+          kpis.appendChild(el);
+        });
+        app.appendChild(kpis);
+      }
+
+      const redrawFns = [];
+
+      (SPEC.charts || []).forEach((chart) => {
+        const card = document.createElement("section");
+        card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+        const titleBox = document.createElement("div");
+        titleBox.innerHTML = `<h2 class="card-title">${chart.title || ""}</h2>${chart.subtitle ? `<p class="card-sub">${chart.subtitle}</p>` : ""}`;
+        const readout = document.createElement("div");
+        readout.className = "readout";
+        readout.textContent = "마우스를 올려 상세 수치를 확인하세요";
+        head.append(titleBox, readout);
+        card.appendChild(head);
+
+        if (chart.type === "line" && chart.series) {
+          const leg = document.createElement("div");
+          leg.className = "legend";
+          chart.series.forEach((s, si) => {
+            const col = resolveColor(s.color, si);
+            const cls = s.dashed ? `class="sw-dash" style="border-color:${col}"` : `class="sw" style="background:${col}"`;
+            const ax = s.axis === "right" ? " (우측 축)" : "";
+            leg.innerHTML += `<span><i ${cls}></i>${s.name}${ax}</span>`;
+          });
+          card.appendChild(leg);
+        } else if (chart.type === "scatter" && chart.legend) {
+          const leg = document.createElement("div");
+          leg.className = "legend";
+          chart.legend.forEach((item, i) => {
+            const col = resolveColor(item.color, i);
+            leg.innerHTML += `<span><i class="sw-dot" style="background:${col}"></i>${item.label}</span>`;
+          });
+          card.appendChild(leg);
+        }
+
+        const wrap = document.createElement("div");
+        const canvas = document.createElement("canvas");
+        wrap.appendChild(canvas);
+        card.appendChild(wrap);
+
+        if (chart.note) {
+          const note = document.createElement("div");
+          note.className = "note";
+          note.textContent = chart.note;
+          card.appendChild(note);
+        }
+
+        app.appendChild(card);
+
+        let hoverState = chart.type === "scatter" ? null : -1;
+        const draw = () => {
+          if (chart.type === "line") drawLineChart(canvas, chart, hoverState, readout);
+          else if (chart.type === "bar") drawBarChart(canvas, chart, hoverState, readout);
+          else if (chart.type === "scatter") drawScatterChart(canvas, chart, hoverState, readout);
+        };
+
+        canvas.addEventListener("mousemove", (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          if (chart.type === "scatter") {
+            hoverState = { x: mx, y: my };
+          } else if (chart.type === "line") {
+            const hasRight = (chart.series || []).some((s) => s.axis === "right");
+            const pl = 58, pr = hasRight ? 58 : 20;
+            const f = Math.max(0, Math.min(1, (mx - pl) / (rect.width - pl - pr)));
+            hoverState = Math.round(f * ((chart.x || []).length - 1));
+          } else if (chart.type === "bar") {
+            const pl = 58, pr = 20;
+            const n = (chart.x || []).length;
+            const idx = Math.floor(((mx - pl) / (rect.width - pl - pr)) * n);
+            hoverState = idx >= 0 && idx < n ? idx : -1;
+          }
+          draw();
+        });
+        canvas.addEventListener("mouseleave", () => {
+          hoverState = chart.type === "scatter" ? null : -1;
+          readout.textContent = "마우스를 올려 상세 수치를 확인하세요";
+          draw();
+        });
+
+        redrawFns.push(draw);
+      });
+
+      const redrawAll = () => redrawFns.forEach((fn) => fn());
+      new ResizeObserver(redrawAll).observe(app);
+      redrawAll();
+    }
+
+    mount();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Episode 3 탐색기 · Phase I→II 실시간 관리도 백테스트</title>
+  <style>
+    :root {
+      --background: #303446;
+      --card: #292c3c;
+      --border: #414559;
+      --foreground: #c6d0f5;
+      --muted-foreground: #a5adce;
+      --primary: #8caaee;
+      --primary-foreground: #232634;
+      --success: #a6d189;
+      --warning: #e5c890;
+      --error: #e78284;
+      --chart-1: #ef9f76;
+      --chart-2: #8caaee;
+      --chart-3: #a6d189;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif; background: var(--background); color: var(--foreground); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+    h1, h2, p { margin: 0; }
+    button { font-family: inherit; border: none; background: transparent; color: inherit; }
+    input[type="range"] { accent-color: var(--primary); }
+    canvas { display: block; width: 100%; }
+    .hidden { display: none !important; }
+    .max-w-4xl { max-width: 56rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .p-4 { padding: 1rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-1 { padding: 0.25rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .inline-block { display: inline-block; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-x-4 { column-gap: 1rem; }
+    .gap-y-1 { row-gap: 0.25rem; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .relative { position: relative; }
+    .w-full { width: 100%; }
+    .w-4 { width: 1rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .h-full { height: 100%; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-2 { height: 0.5rem; }
+    .h-0\.5 { height: 0.125rem; }
+    .h-0 { height: 0; }
+    .overflow-hidden { overflow: hidden; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border: 1px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-t-2 { border-top-width: 2px; border-top-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-dashed { border-style: dashed; }
+    .border-dotted { border-style: dotted; }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-medium { font-weight: 500; }
+    .font-normal { font-weight: 400; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .leading-relaxed { line-height: 1.625; }
+    .opacity-55 { opacity: 0.55; }
+    .cursor-pointer { cursor: pointer; }
+    .transition-colors { transition: color 0.15s, background-color 0.15s, border-color 0.15s; }
+    .hover\:opacity-80:hover { opacity: 0.8; }
+    table { border-collapse: collapse; }
+    .overflow-x-auto { overflow-x: auto; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .antialiased { -webkit-font-smoothing: antialiased; }
+    .min-h-screen { min-height: 100vh; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-4xl mx-auto px-4 py-5 space-y-5">
+    <!-- Top Header & Main View Tabs -->
+    <header class="space-y-3 pb-3 border-b border-[var(--border)]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold tracking-tight">열처리 공정 SPC 탐색기</h1>
+          <p id="header-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Phase I → Phase II 실시간 관리도 13개 규칙 성적표 (사후 끼워맞추기 없음)</p>
+        </div>
+        <div class="inline-flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 gap-1" role="tablist">
+          <button id="tab-sim" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer">
+            4. Phase I→II 성적표
+          </button>
+          <button id="tab-compare" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer">
+            3. 사고 vs 정상 파형
+          </button>
+          <button id="tab-136" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer">
+            2. 136개 로트 검증
+          </button>
+          <button id="tab-wave" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer">
+            1. 파형 &amp; 76분 시차
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 4: Phase I -> Phase II Real-time Control Chart Simulation (Default Active) -->
+    <div id="view-sim" class="space-y-4">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">1~2월 ±3σ 그대로 적용 시</div>
+          <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--error)">97~99%</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">하루 3.0건 · 로트 단위 오경보 폭발</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">3월 재기준화 + 오경보 억제 시</div>
+          <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--warning)">사고 0~2/5</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">오경보 10~28%로 줄이면 사고 미탐 급증</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">유일한 조기 포착 단서</div>
+          <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--chart-2)">4/18 (92~222분 전)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">1분 CP 3월 비모수 · 단, 6/13~15는 미탐</div>
+        </div>
+      </div>
+
+      <!-- Card 1: Trade-off Map -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">1) 탐지율 vs 오경보율 트레이드오프 맵 (13개 규칙)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              왼쪽 위 초록 박스가 현장 목표 구역(오경보 15% 이하 &amp; 사고 80% 이상 포착)입니다 — 13개 규칙 모두 비어 있습니다
+            </p>
+          </div>
+          <div class="inline-flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
+            <button id="simf-all" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">전체 (13개)</button>
+            <button id="simf-A" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">1~2월 기준 (A)</button>
+            <button id="simf-B" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">3월 재기준화 (B)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>
+              Test A · 1~2월 기준 → 3~7월 (103~104 정상)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>
+              Test B · 3월 재기준화 → 4~7월 (82~83 정상)
+            </span>
+          </div>
+          <div id="readout-sim" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+            점 위에 마우스를 올려 상세 성적을 확인하세요
+          </div>
+        </div>
+
+        <div class="relative w-full">
+          <canvas id="canvas-sim" height="300"></canvas>
+        </div>
+      </section>
+
+      <!-- Card 2: Summary Table -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div>
+          <h2 class="text-sm font-bold">2) 대표 규칙 성적표 (연속 대형 사고 5개 기준)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            리드타임(+분)은 해당 로트 배출 종료(t1) 대비 최초 경보가 몇 분 먼저 울렸는지 나타냅니다 (30분 내 연속 경보는 1건으로 병합)
+          </p>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="sim-table" class="w-full text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="text-left py-2 px-2 whitespace-nowrap">구분</th>
+                <th class="text-left py-2 px-2 whitespace-nowrap">관리도 규칙</th>
+                <th class="text-right py-2 px-2 whitespace-nowrap">연속사고</th>
+                <th class="text-right py-2 px-2 whitespace-nowrap">정상 오경보</th>
+                <th class="text-right py-2 px-2 whitespace-nowrap">일평균</th>
+                <th class="text-left py-2 px-2 whitespace-nowrap">4/18·6/13~15 리드타임</th>
+              </tr>
+            </thead>
+            <tbody id="sim-tbody" class="tabular-nums"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 3: Core Lesson -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="text-sm font-bold">3) 왜 1편의 '점 오경보 4%'가 로트 단위 '97~99%'로 폭발했나?</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+            <div class="font-bold" style="color: var(--warning)">① 확률 누적 함정 + 3월 Regime Shift</div>
+            <p class="text-[var(--muted-foreground)]">
+              점 1개 오경보율이 4%여도, 6시간 로트는 5분 점 <strong class="text-[var(--foreground)]">72개</strong>가 모입니다.
+              로트 내 1번이라도 울릴 확률은 <strong class="text-[var(--foreground)]">1 − 0.96^72 ≈ 95%</strong>로 뜁니다.
+              여기에 3~6월 빈 컨베이어 비중이 1.8배 늘어나 1~2월 ±3σ 선이 97~99%까지 폭발했습니다.
+            </p>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1">
+            <div class="font-bold" style="color: var(--success)">② 실무 결론: 역할 재정의 + 4M 데이터 보강</div>
+            <p class="text-[var(--muted-foreground)]">
+              현재 센서 18개만으로는 6/13~15·단발 사고를 오경보 없이 가려낼 수 없습니다.
+              관리도는 <strong class="text-[var(--foreground)]">‘로트 차단기’가 아닌 저비용 2단계 점검(OCAP) 트리거</strong>로 두고,
+              MES에 <strong class="text-[var(--foreground)]">품번·소재 로트·불량유형 분리</strong>를 보강하는 것이 본질적 해법입니다.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 3: Accident vs High-Swing Normal Waveform Comparison -->
+    <div id="view-compare" class="space-y-4 hidden">
+      <!-- Selector Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold" style="color: var(--error)">사고 로트 선택 (연속 대형 사고)</span>
+            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
+              <button id="acc-65" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">#65 (4/18)</button>
+              <button id="acc-64" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">#64 (4/18)</button>
+              <button id="acc-109" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">#109 (6/14)</button>
+            </div>
+          </div>
+          <div id="acc-metrics" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] leading-relaxed"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold" style="color: var(--chart-2)">고진폭 정상 로트 선택 (온도폭 최상위)</span>
+            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
+              <button id="norm-77" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">#77 (4/29)</button>
+              <button id="norm-102" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">#102 (6/03)</button>
+            </div>
+          </div>
+          <div id="norm-metrics" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- Card 1: Quench Zone 1 Temp Side-by-Side (Fixed Y: 840~880°C) -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold">1) 소입 1존 온도 (°C) 나란히 비교 — 동일 세로축 840~880°C</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            점선 = 목표 온도 860°C · 정상 로트(#77·#102)의 온도 출렁임이 오히려 더 크고 자주 일어나는지 직접 확인하세요
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span id="lbl-t-acc" class="font-bold" style="color: var(--error)">#65 사고</span>
+              <span id="readout-cmp-t-acc" class="font-mono tabular-nums text-[var(--muted-foreground)]">마우스로 수치 확인</span>
+            </div>
+            <div class="relative w-full">
+              <canvas id="canvas-cmp-t-acc" height="220"></canvas>
+            </div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span id="lbl-t-norm" class="font-bold" style="color: var(--chart-2)">#77 정상</span>
+              <span id="readout-cmp-t-norm" class="font-mono tabular-nums text-[var(--muted-foreground)]">마우스로 수치 확인</span>
+            </div>
+            <div class="relative w-full">
+              <canvas id="canvas-cmp-t-norm" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Quench CP Side-by-Side (Fixed Y: 0.425~0.485) -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold">2) 소입로 CP (탄소 농도) 나란히 비교 — 동일 세로축 0.425~0.485</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            점선 = 목표 0.450 · 음영 = ±0.010 참고 범위(0.440~0.460) · 같은 순간 탄소 농도가 어떻게 달라지는지 비교해 보세요
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span id="lbl-cp-acc" class="font-bold" style="color: var(--error)">#65 사고</span>
+              <span id="readout-cmp-cp-acc" class="font-mono tabular-nums text-[var(--muted-foreground)]">마우스로 수치 확인</span>
+            </div>
+            <div class="relative w-full">
+              <canvas id="canvas-cmp-cp-acc" height="220"></canvas>
+            </div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span id="lbl-cp-norm" class="font-bold" style="color: var(--chart-2)">#77 정상</span>
+              <span id="readout-cmp-cp-norm" class="font-mono tabular-nums text-[var(--muted-foreground)]">마우스로 수치 확인</span>
+            </div>
+            <div class="relative w-full">
+              <canvas id="canvas-cmp-cp-norm" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Honest Reading Guide -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs leading-relaxed">
+        <div class="font-bold">읽는 법 · 정직한 해석 포인트 3가지</div>
+        <p class="text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">① 온도만 보면 정상 로트가 오히려 더 거칠다:</strong>
+          고진폭 정상 <strong class="text-[var(--foreground)]">#77(33.7°C) · #102(33.5°C)</strong>도 841~876°C까지 크게 출렁이지만 불량은 정상 수준입니다.
+        </p>
+        <p class="text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">② 4/18 사고(#65·#64)는 CP가 함께 무너졌다:</strong>
+          #77·#102의 CP는 0.450 음영 안에 얌전히 머물지만, 4/18 버튼(#65 → #64)을 눌러보면 온도가 꺾일 때 <strong class="text-[var(--foreground)]">CP가 0.430~0.481까지 크게 스파이크</strong>합니다.
+        </p>
+        <p class="text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">③ 단, 과적합 주의 — #109(6/14)도 눌러보세요:</strong>
+          6/14 최다 불량(#109, 120개)은 CP 흔들림(<strong class="text-[var(--foreground)]">std 0.00340</strong>)이 4/18(#64 0.00844)보다 훨씬 잔잔합니다.
+          즉, 'CP 하나만 자르면 다 잡힌다'고 끼워 맞추면 과적합이 됩니다.
+        </p>
+      </section>
+    </div>
+
+    <!-- VIEW 2: 136-Lot Validation -->
+    <div id="view-136" class="space-y-4 hidden">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">빈 컨베이어 발생 로트</div>
+          <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--chart-2)">93.4% <span class="text-xs font-normal text-[var(--muted-foreground)]">(127/136)</span></div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">예외가 아닌 일상 현상 (3~6월 비중 1.8배↑)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">3~6월 소입1존 온도폭 ↔ 불량률</div>
+          <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--success)">+0.07 → +0.25</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">-80분 정렬 시 유의 복원 (p = 0.015)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">이상 8개 로트의 분화 (25°C 기준)</div>
+          <div class="text-lg font-bold tabular-nums mt-0.5"><span style="color: var(--error)">연속 5/5</span> · <span style="color: var(--warning)">단발 0/3</span></div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">단, 정상 로트 25%(32개)도 25°C 이상</div>
+        </div>
+      </div>
+
+      <!-- Scatter Card -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">1) 136개 로트: 소입 1존 온도폭(P99−P01) vs 불량률(PPM)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              정렬 전/후 버튼을 눌러 점들이 이동하는 모습과, 아래 경보선 슬라이더에 따른 적발·오경보 변화를 확인하세요
+            </p>
+          </div>
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
+            <button id="align-raw" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">정렬 전 (Raw)</button>
+            <button id="align-80" type="button" class="px-2.5 py-1 text-xs font-semibold rounded cursor-pointer">-80분 정렬</button>
+          </div>
+        </div>
+
+        <!-- Threshold Slider & Live Score -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="thr-slider" class="text-xs font-semibold">
+              소입 1존 온도폭 경보선:
+              <span id="thr-val" class="font-mono text-sm ml-1" style="color: var(--primary)">25.0°C</span>
+            </label>
+            <div id="thr-stats" class="flex flex-wrap gap-2 text-xs font-mono tabular-nums"></div>
+          </div>
+          <input id="thr-slider" type="range" min="18" max="31" step="0.5" value="25" class="w-full cursor-pointer" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--error)"></span>
+              연속 대형 사고 5개 (#64·65, #108~110)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--warning)"></span>
+              단발 이상 3개 (#22·58·101)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full opacity-55" style="background: var(--chart-2)"></span>
+              정상 128개 로트
+            </span>
+          </div>
+          <div id="readout-136" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+            점 위에 마우스를 올려 로트 상세를 확인하세요
+          </div>
+        </div>
+
+        <div class="relative w-full">
+          <canvas id="canvas-scatter" height="310"></canvas>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">핵심 해석:</strong>
+          -80분 정렬 시 <strong class="text-[var(--foreground)]">연속 대형 사고 5개는 전부 25°C 오른쪽</strong>에 몰리고,
+          <strong class="text-[var(--foreground)]">단발 이상 3개(#22·58·101)는 전부 평온한 왼쪽</strong>에 남습니다(설비 외 4M 원인 유력).
+          다만 정상 로트도 25%가 25°C를 넘기므로, 이 신호는 '불량 확정'이 아닌 <strong class="text-[var(--foreground)]">1차 위험 선별(Screening)</strong> 용도로 써야 합니다.
+        </p>
+      </section>
+
+      <!-- Regime Bar Card -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div>
+          <h2 class="text-sm font-bold">2) 시기별 '빈 컨베이어(OP &lt; 20%)' 시간 비중 변화</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            3~6월에 공정이 유독 거칠었던(Regime Shift) 이유 — 투입 끊김 시간 비중이 1.8배 가까이 증가했다가 7월에 복귀
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 pt-1 text-xs">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3">
+            <div class="text-[var(--muted-foreground)]">1~2월 (#1~25)</div>
+            <div class="text-base font-bold font-mono mt-1" style="color: var(--chart-3)">4.1%</div>
+            <div class="w-full h-2 rounded bg-[var(--card)] mt-1.5 overflow-hidden"><div class="h-full rounded" style="width: 41%; background: var(--chart-3)"></div></div>
+            <div class="text-[var(--muted-foreground)] mt-1.5">0.24회/h · 발생로트 92%</div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3">
+            <div class="text-[var(--muted-foreground)]">3~6월 (#26~125)</div>
+            <div class="text-base font-bold font-mono mt-1" style="color: var(--chart-1)">7.2%</div>
+            <div class="w-full h-2 rounded bg-[var(--card)] mt-1.5 overflow-hidden"><div class="h-full rounded" style="width: 72%; background: var(--chart-1)"></div></div>
+            <div class="text-[var(--muted-foreground)] mt-1.5">0.37회/h · 발생로트 93%</div>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3">
+            <div class="text-[var(--muted-foreground)]">7월 (#126~136)</div>
+            <div class="text-base font-bold font-mono mt-1" style="color: var(--chart-2)">4.4%</div>
+            <div class="w-full h-2 rounded bg-[var(--card)] mt-1.5 overflow-hidden"><div class="h-full rounded" style="width: 44%; background: var(--chart-2)"></div></div>
+            <div class="text-[var(--muted-foreground)] mt-1.5">0.26회/h · 발생로트 100%</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 1: Single-Batch Waveform & Lag Explorer -->
+    <div id="view-wave" class="space-y-5 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p id="batch-meta" class="text-xs text-[var(--muted-foreground)]">4/18 작업 · 불량 폭증 로트 (3,685 PPM)</p>
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 gap-1" role="tablist">
+          <button id="btn-64" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer">
+            배치 #64 (4/18)
+          </button>
+          <button id="btn-99" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer">
+            배치 #99 (5/31)
+          </button>
+        </div>
+      </div>
+
+    <!-- Panel 1: Empty Conveyor (OP vs Temp) -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">1) 히터를 껐는데 온도가 오르고, 100% 켰는데 떨어진다</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            소입 1존 히터 출력(OP, 파란 점선)과 온도(주황 실선) — 30초 간격 실제 기록
+          </p>
+        </div>
+        <div id="readout-zoom" class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
+          그래프 위에 마우스를 올려 보세요
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-4 h-0.5 rounded" style="background: var(--chart-1)"></span>
+          소입 1존 온도 (°C, 왼쪽 축)
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-4 h-0 border-t-2 border-dashed" style="border-color: var(--chart-2)"></span>
+          히터 출력 OP (%, 오른쪽 축)
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-4 h-0 border-t border-dotted" style="border-color: var(--muted-foreground)"></span>
+          목표 온도 860°C
+        </span>
+      </div>
+
+      <div class="relative w-full">
+        <canvas id="canvas-zoom" height="270"></canvas>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2">
+          <div class="font-semibold" style="color: var(--chart-1)">① 투입 끊김 → OP 급락 후 +5분 더 상승</div>
+          <p class="text-[var(--muted-foreground)] mt-0.5 leading-relaxed">
+            찬 부품이 안 들어와 온도가 오르자 제어기가 즉시 히터를 끄지만, 남은 열 때문에 5분간 봉우리를 찍습니다.
+          </p>
+        </div>
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2">
+          <div class="font-semibold" style="color: var(--chart-2)">② 투입 재개 → OP 100% 후 +5~6분 더 하락</div>
+          <p class="text-[var(--muted-foreground)] mt-0.5 leading-relaxed">
+            부품이 다시 들어오며 열을 빼앗자 히터를 100% 켜지만, 데워지는 지연 때문에 5~6분간 골짜기까지 내려갑니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: 76-min Lag Overlay (Quench vs Drying) -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">2) 물 세정기를 지나도 76분 뒤 건조로에 똑같이 복사된다</h2>
+          <p id="lag-desc" class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            슬라이더를 0분 → 76분으로 밀어 두 곡선이 겹치는 순간을 확인해 보세요
+          </p>
+        </div>
+        <div id="corr-badge" class="text-xs font-mono font-bold tabular-nums px-2.5 py-1 rounded-md border">
+          r = +0.00
+        </div>
+      </div>
+
+      <!-- Slider & Presets -->
+      <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="lag-slider" class="text-xs font-semibold">
+            이동 시차 (소입로 → 건조로):
+            <span id="lag-val" class="font-mono text-sm ml-1" style="color: var(--primary)">76분</span>
+          </label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-lag="0" class="preset-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] hover:opacity-80 cursor-pointer">
+              0분 (원본)
+            </button>
+            <button type="button" data-lag="64" class="preset-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] hover:opacity-80 cursor-pointer">
+              64분 (반주기 충돌)
+            </button>
+            <button type="button" data-lag="76" class="preset-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] hover:opacity-80 cursor-pointer">
+              76분 (정렬 일치)
+            </button>
+          </div>
+        </div>
+        <input id="lag-slider" type="range" min="0" max="90" step="1" value="76" class="w-full cursor-pointer" />
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>0분 (같은 시각)</span>
+          <span id="lag-hint" class="font-medium text-[var(--foreground)]"></span>
+          <span>90분</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-4 h-0.5 rounded" style="background: var(--chart-1)"></span>
+            소입로 온도 2존 (°C, 왼쪽 축 · 기준 860°C)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-4 h-0.5 rounded" style="background: var(--chart-3)"></span>
+            건조로 온도 2존 (°C, 오른쪽 축 · 기준 100°C)
+          </span>
+        </div>
+        <div id="readout-lag" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+          마우스를 올려 두 시각의 온도를 비교하세요
+        </div>
+      </div>
+
+      <div class="relative w-full">
+        <canvas id="canvas-lag" height="270"></canvas>
+      </div>
+
+      <p id="lag-footnote" class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-0.5">
+        소입로(860°C)와 건조로(100°C) 사이에는 솔트조(332°C)와 물 세정기(68°C)가 있어 열기 자체는 완전히 지워집니다.
+        그럼에도 76분 뒤 같은 봉우리·골짜기가 복붙되듯 나타나는 건, <strong class="text-[var(--foreground)]">컨베이어 위 '빈 자리(투입 끊김)'가 그대로 이동했기 때문</strong>입니다.
+      </p>
+    </section>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"64":{"id":"64","title":"배치 #64","meta":"4/18 작업 · 불량 폭증 로트 (3,685 PPM)","zoom":{"clock":["00:55","00:55","00:56","00:56","00:57","00:57","00:58","00:58","00:59","00:59","01:00","01:00","01:01","01:01","01:02","01:02","01:03","01:03","01:04","01:04","01:05","01:05","01:06","01:06","01:07","01:07","01:08","01:08","01:09","01:09","01:10","01:10","01:11","01:11","01:12","01:12","01:13","01:13","01:14","01:14","01:15","01:15","01:16","01:16","01:17","01:17","01:18","01:18","01:19","01:19","01:20","01:20","01:21","01:21","01:22","01:22","01:23","01:23","01:24","01:24","01:25","01:25","01:26","01:26","01:27","01:27","01:28","01:28","01:29","01:29","01:30","01:30","01:31","01:31","01:32","01:32","01:33","01:33","01:34","01:34","01:35"],"q1":[859.52,859.11,858.52,857.82,857.12,856.61,856.34,856.35,856.53,856.7,856.93,857.27,857.74,858.45,859.46,860.71,862.69,865.05,867.59,869.82,871.58,872.92,873.89,874.46,874.78,874.93,874.94,874.89,874.76,874.52,874.2,873.8,873.38,872.86,872.27,871.69,870.98,870.12,869.07,867.69,865.84,863.48,860.72,858.12,855.98,854.27,852.88,851.62,850.48,849.61,848.94,848.42,848.12,847.97,847.96,848.05,848.21,848.44,848.76,849.15,849.6,850.15,850.74,851.38,852.0,852.59,853.13,853.65,854.15,854.61,855.07,855.57,856.02,856.43,856.83,857.26,857.6,857.87,858.13,858.36,858.45],"op1":[81.6,88.0,98.4,100.0,100.0,100.0,99.7,99.8,98.3,98.2,96.6,92.5,85.1,73.2,56.2,33.4,5.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,4.9,3.7,9.8,27.3,54.7,88.4,98.7,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,99.5,96.4,97.0,96.2,96.4,95.8,95.7,95.4,94.4,91.4,90.6,89.7,87.8,84.3,85.5,85.6,84.1,83.9,85.2],"markers":[{"idx":16,"label":"① OP 급락 (5.9%)","type":"op_low"},{"idx":26,"label":"온도 봉우리 (874.9°C)","type":"t_high"},{"idx":42,"label":"② OP 100% (99%)","type":"op_high"},{"idx":54,"label":"온도 골짜기 (848.0°C)","type":"t_low"}]},"lag":{"mode":"forward","n":118,"bestLag":76,"anchorDesc":"소입로 00:42~02:40 고정 · 건조로를 왼쪽으로 이동","clock":["00:42","00:43","00:44","00:45","00:46","00:47","00:48","00:49","00:50","00:51","00:52","00:53","00:54","00:55","00:56","00:57","00:58","00:59","01:00","01:01","01:02","01:03","01:04","01:05","01:06","01:07","01:08","01:09","01:10","01:11","01:12","01:13","01:14","01:15","01:16","01:17","01:18","01:19","01:20","01:21","01:22","01:23","01:24","01:25","01:26","01:27","01:28","01:29","01:30","01:31","01:32","01:33","01:34","01:35","01:36","01:37","01:38","01:39","01:40","01:41","01:42","01:43","01:44","01:45","01:46","01:47","01:48","01:49","01:50","01:51","01:52","01:53","01:54","01:55","01:56","01:57","01:58","01:59","02:00","02:01","02:02","02:03","02:04","02:05","02:06","02:07","02:08","02:09","02:10","02:11","02:12","02:13","02:14","02:15","02:16","02:17","02:18","02:19","02:20","02:21","02:22","02:23","02:24","02:25","02:26","02:27","02:28","02:29","02:30","02:31","02:32","02:33","02:34","02:35","02:36","02:37","02:38","02:39","02:40","02:41","02:42","02:43","02:44","02:45","02:46","02:47","02:48","02:49","02:50","02:51","02:52","02:53","02:54","02:55","02:56","02:57","02:58","02:59","03:00","03:01","03:02","03:03","03:04","03:05","03:06","03:07","03:08","03:09","03:10","03:11","03:12","03:13","03:14","03:15","03:16","03:17","03:18","03:19","03:20","03:21","03:22","03:23","03:24","03:25","03:26","03:27","03:28","03:29","03:30","03:31","03:32","03:33","03:34","03:35","03:36","03:37","03:38","03:39","03:40","03:41","03:42","03:43","03:44","03:45","03:46","03:47","03:48","03:49","03:50","03:51","03:52","03:53","03:54","03:55","03:56","03:57","03:58","03:59","04:00","04:01","04:02","04:03","04:04","04:05","04:06","04:07","04:08","04:09","04:10","04:11","04:12","04:13","04:14","04:15"],"q2":[860.36,860.38,860.41,860.52,860.32,860.0,859.74,859.57,859.47,859.45,859.52,859.64,859.75,859.98,860.25,860.24,860.02,859.84,859.55,859.35,859.25,859.24,859.39,859.64,860.02,860.5,861.13,861.89,862.22,862.23,862.14,861.91,861.57,861.21,860.77,860.29,859.85,859.37,858.65,857.9,857.64,857.59,857.68,857.87,858.14,858.47,858.83,859.18,859.53,859.85,860.1,860.38,860.56,860.68,860.74,860.8,860.81,860.78,860.67,860.62,860.53,860.39,860.31,860.26,860.18,860.13,860.1,859.96,859.87,859.88,859.92,859.92,859.9,859.8,859.69,859.62,859.64,859.62,859.69,859.73,859.84,859.95,860.03,860.06,860.21,860.23,860.23,860.27,860.37,860.43,860.4,860.37,860.34,860.27,860.08,859.84,859.68,859.58,859.51,859.49,859.58,859.69,859.89,860.03,860.12,860.27,860.33,860.37,860.35,860.29,860.22,860.15,860.09,860.06,860.03,860.02,860.01,860.02,860.09,null,null,859.5,859.39,859.24,859.14,859.16,859.3,859.53,859.77,860.14,860.64,861.11,861.7,862.09,862.27,861.85,861.24,860.8,860.37,859.98,859.45,859.07,859.25,859.24,859.21,859.59,860.04,860.0,859.91,859.81,859.64,859.11,858.37,858.05,857.99,858.01,858.2,858.54,858.87,859.2,859.57,859.89,860.18,860.43,860.67,860.85,860.99,861.08,861.2,861.31,861.36,861.18,860.94,860.67,860.24,859.82,859.56,859.4,859.34,859.43,859.63,859.87,860.13,860.35,860.63,861.04,860.91,860.45,860.01,859.7,859.47,859.46,859.54,859.74,859.78,859.74,859.77,859.87,860.03,860.25,860.58,860.55,860.41,860.29,860.21,860.13,859.98,859.98,859.85,859.61,859.47,859.51,859.63,859.69],"d2":[99.64,99.74,99.87,99.96,99.96,99.91,99.88,99.87,99.85,99.92,100.03,100.08,100.17,100.22,100.25,100.2,100.18,100.13,100.05,99.95,99.87,99.81,99.77,99.76,99.8,99.86,99.93,100.03,100.14,100.22,100.32,100.36,100.36,100.32,100.27,100.19,100.13,100.08,100.02,99.98,99.93,99.91,99.86,99.8,99.77,99.76,99.75,99.75,99.77,99.82,99.85,99.91,99.96,99.99,100.02,100.06,100.05,100.06,100.08,100.09,100.12,100.1,100.11,100.09,100.06,100.03,99.98,99.94,99.94,99.97,100.0,100.02,100.04,100.05,100.11,100.14,100.15,100.15,100.13,100.08,100.04,100.0,99.94,99.9,99.85,99.86,99.88,99.91,99.94,99.96,99.97,99.97,99.95,99.92,99.89,99.88,99.83,99.84,99.92,100.1,100.34,100.59,100.84,101.02,101.17,101.28,101.26,101.2,101.03,100.77,100.43,100.0,99.57,99.11,98.74,98.48,98.31,98.25,98.29,null,null,98.89,99.02,99.23,99.42,99.63,99.8,99.9,99.97,100.01,100.07,100.07,100.14,100.19,100.26,100.27,100.34,100.44,100.5,100.56,100.57,100.5,100.48,100.42,100.37,100.27,100.16,100.12,100.09,100.11,100.1,100.09,100.08,100.12,100.09,100.09,100.07,100.05,100.03,100.0,99.98,99.95,99.94,99.95,99.96,100.01,100.07,100.11,100.16,100.16,100.16,100.13,100.07,99.97,99.87,99.8,99.74,99.73,99.74,99.75,99.79,99.84,99.9,99.98,100.07,100.1,100.11,100.05,100.09,100.07,100.05,100.04,100.04,100.0,100.01,99.97,99.98,100.05,100.08,100.09,100.11,100.14,100.18,100.25,100.33,100.45,100.61,100.76,100.93,101.07,101.14,101.16,101.07,100.95]}},"99":{"id":"99","title":"배치 #99","meta":"5/31 작업 · 정상 로트 (206 PPM)","zoom":{"clock":["11:22","11:22","11:23","11:23","11:24","11:24","11:25","11:25","11:26","11:26","11:27","11:27","11:28","11:28","11:29","11:29","11:30","11:30","11:31","11:31","11:32","11:32","11:33","11:33","11:34","11:34","11:35","11:35","11:36","11:36","11:37","11:37","11:38","11:38","11:39","11:39","11:40","11:40","11:41","11:41","11:42","11:42","11:43","11:43","11:44","11:44","11:45","11:45","11:46","11:46","11:47","11:47","11:48","11:48","11:49","11:49","11:50","11:50","11:51","11:51","11:52","11:52","11:53","11:53","11:54","11:54","11:55","11:55","11:56","11:56","11:57","11:57","11:58","11:58","11:59","11:59","12:00","12:00","12:01","12:01","12:02"],"q1":[858.17,858.88,860.13,860.85,862.43,864.51,866.81,868.9,870.64,871.97,872.93,873.57,873.95,874.13,874.21,874.13,873.99,873.76,873.47,873.03,872.54,872.04,871.45,870.83,870.09,869.16,868.02,866.62,864.55,861.71,858.63,855.77,853.34,851.54,850.54,849.98,849.32,848.41,847.43,846.5,845.81,845.35,845.14,845.11,845.3,845.79,846.55,847.46,848.19,848.49,848.73,848.96,849.35,849.87,850.35,850.93,851.37,851.67,851.95,852.22,852.47,852.76,853.09,853.44,853.85,854.27,854.73,855.17,855.57,855.93,856.34,856.71,857.0,857.21,857.36,857.45,857.6,857.76,857.89,858.08,858.2],"op1":[74.8,65.5,45.9,33.6,7.3,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,1.9,4.3,15.6,32.8,68.5,98.3,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,99.4,99.0,96.6,98.7,99.7,99.8,99.2,98.8,97.6,98.6,97.4,96.4,94.9,93.5,92.7,93.0,92.6,90.3,89.6,90.7,92.4,94.1,96.4,95.0,94.6,96.4,93.3,91.9],"markers":[{"idx":4,"label":"① OP 급락 (7.3%)","type":"op_low"},{"idx":14,"label":"온도 봉우리 (874.2°C)","type":"t_high"},{"idx":29,"label":"② OP 100% (98%)","type":"op_high"},{"idx":43,"label":"온도 골짜기 (845.1°C)","type":"t_low"}]},"lag":{"mode":"backward","i0":95,"n":101,"bestLag":76,"anchorDesc":"건조로 11:23~13:04 고정 · 소입로를 오른쪽으로 이동","clock":["09:48","09:49","09:50","09:51","09:52","09:53","09:54","09:55","09:56","09:57","09:58","09:59","10:00","10:01","10:02","10:03","10:04","10:05","10:06","10:07","10:08","10:09","10:10","10:11","10:12","10:13","10:14","10:15","10:16","10:17","10:18","10:19","10:20","10:21","10:22","10:23","10:24","10:25","10:26","10:27","10:28","10:29","10:30","10:31","10:32","10:33","10:34","10:35","10:36","10:37","10:38","10:39","10:40","10:41","10:42","10:43","10:44","10:45","10:46","10:47","10:48","10:49","10:50","10:51","10:52","10:53","10:54","10:55","10:56","10:57","10:58","10:59","11:00","11:01","11:02","11:03","11:04","11:05","11:06","11:07","11:08","11:09","11:10","11:11","11:12","11:13","11:14","11:15","11:16","11:17","11:18","11:19","11:20","11:21","11:22","11:23","11:24","11:25","11:26","11:27","11:28","11:29","11:30","11:31","11:32","11:33","11:34","11:35","11:36","11:37","11:38","11:39","11:40","11:41","11:42","11:43","11:44","11:45","11:46","11:47","11:48","11:49","11:50","11:51","11:52","11:53","11:54","11:55","11:56","11:57","11:58","11:59","12:00","12:01","12:02","12:03","12:04","12:05","12:06","12:07","12:08","12:09","12:10","12:11","12:12","12:13","12:14","12:15","12:16","12:17","12:18","12:19","12:20","12:21","12:22","12:23","12:24","12:25","12:26","12:27","12:28","12:29","12:30","12:31","12:32","12:33","12:34","12:35","12:36","12:37","12:38","12:39","12:40","12:41","12:42","12:43","12:44","12:45","12:46","12:47","12:48","12:49","12:50","12:51","12:52","12:53","12:54","12:55","12:56","12:57","12:58","12:59","13:00","13:01","13:02","13:03","13:04"],"q2":[858.92,859.33,859.67,859.91,860.04,860.22,860.36,860.55,860.65,860.69,860.68,860.64,860.59,860.64,860.7,860.68,860.56,860.46,860.29,860.2,860.16,860.13,860.24,860.29,860.38,860.44,860.28,860.08,859.76,859.49,859.36,859.34,859.35,859.35,859.4,859.57,859.78,859.95,860.11,860.18,860.23,860.25,860.21,860.14,859.99,859.87,859.8,859.75,859.76,859.79,859.89,859.98,860.06,860.12,860.18,860.17,860.19,860.19,860.12,860.12,860.1,860.14,860.06,859.94,859.79,859.67,859.62,859.7,859.78,859.81,859.89,859.98,860.05,860.16,860.19,860.16,860.09,860.07,860.11,860.1,860.17,860.28,860.33,860.36,860.39,860.44,860.62,860.66,860.32,859.87,859.63,859.36,859.1,858.96,858.97,859.14,859.41,859.77,860.14,860.58,860.93,861.43,862.05,862.35,862.22,862.02,861.75,861.4,860.97,860.44,859.9,859.35,858.73,857.87,857.05,856.79,857.03,857.22,857.48,857.89,858.34,858.92,859.54,859.95,860.24,860.43,860.55,860.64,860.6,860.58,860.6,860.61,860.66,860.63,860.57,860.48,860.37,860.32,860.28,860.27,860.3,860.27,860.23,860.22,860.15,860.14,860.14,860.12,860.1,860.08,860.08,860.14,860.15,860.18,860.23,860.2,860.13,860.0,859.91,859.92,860.01,860.09,860.2,860.31,860.29,860.21,860.08,859.97,859.83,859.8,859.75,859.7,859.64,859.62,859.65,859.77,859.9,860.0,860.11,860.34,860.73,861.19,861.61,861.74,861.29,860.85,860.48,860.14,859.91,859.7,859.52,859.49,859.5,859.52,859.54,859.43,859.37],"d2":[100.17,100.2,100.21,100.19,100.14,100.1,100.11,100.11,100.12,100.1,100.1,100.1,100.09,100.07,100.04,99.98,99.93,99.89,99.9,99.91,99.93,99.96,99.92,99.93,99.91,99.87,99.78,99.73,99.71,99.69,99.68,99.68,99.7,99.67,99.67,99.74,99.8,99.86,99.95,100.03,100.11,100.17,100.25,100.23,100.22,100.21,100.08,100.01,99.91,99.87,99.8,99.79,99.81,99.83,99.88,99.94,100.01,100.08,100.19,100.32,100.48,100.61,100.76,100.82,100.82,100.74,100.57,100.36,100.13,99.89,99.66,99.52,99.42,99.4,99.43,99.49,99.58,99.69,99.79,99.89,99.92,99.96,99.96,99.95,99.92,99.89,99.89,99.89,99.93,99.96,99.98,100.01,100.04,100.06,100.09,100.15,100.16,100.2,100.26,100.24,100.25,100.2,100.16,100.1,100.04,99.96,99.9,99.83,99.79,99.75,99.76,99.73,99.7,99.75,99.76,99.79,99.8,99.86,99.89,99.92,99.95,99.92,99.9,99.92,99.91,99.91,99.94,99.93,99.98,99.93,99.99,100.03,100.06,100.05,100.07,100.12,100.1,100.07,100.05,100.04,100.03,100.01,99.99,100.03,100.03,100.03,100.04,100.04,100.03,100.03,100.01,100.01,100.01,100.01,99.99,100.02,100.01,100.02,100.04,100.08,100.15,100.17,100.2,100.22,100.17,100.12,100.08,100.0,99.95,99.88,99.83,99.83,99.91,100.04,100.22,100.47,100.72,100.99,101.2,101.33,101.39,101.38,101.26,101.04,100.74,100.37,99.97,99.6,99.26,98.99,98.8,98.69,98.67,98.7,98.81,98.94,99.02]}}};
+
+    // [batch_idx, mm-dd, ppm, sh_q1_span, raw_q1_span, sh_low_pct, group(0=norm,1=cluster5,2=single3)]
+    const LOTS = [[1,"01-03",198,22.3,21.8,15.2,0],[2,"01-03",334,19.1,18.3,8.4,0],[3,"01-04",503,17.6,17.4,5.7,0],[4,"01-05",174,11.2,11.0,2.1,0],[5,"01-06",134,21.9,21.5,25.0,0],[6,"01-06",50,14.3,13.9,4.9,0],[7,"01-07",0,15.3,14.7,7.2,0],[8,"01-10",200,15.7,15.3,4.5,0],[9,"01-12",89,14.1,13.7,2.8,0],[10,"01-14",332,null,12.8,null,0],[11,"01-15",100,10.9,12.0,1.8,0],[12,"01-17",22,17.7,17.4,3.3,0],[13,"01-20",56,13.6,12.2,2.6,0],[14,"01-25",11,14.3,13.4,3.1,0],[15,"02-16",520,22.7,21.4,5.1,0],[16,"02-17",534,18.5,17.5,4.7,0],[17,"02-19",509,22.1,21.4,13.3,0],[18,"02-19",424,12.9,13.2,4.0,0],[19,"02-21",617,17.4,17.0,3.0,0],[20,"02-26",308,18.3,17.7,5.9,0],[21,"02-27",110,14.6,14.0,3.3,0],[22,"02-28",2480,19.4,19.4,8.6,2],[23,"03-01",200,21.5,20.2,7.2,0],[24,"03-01",220,16.0,19.2,3.1,0],[25,"03-04",33,14.0,13.6,2.1,0],[26,"03-05",67,14.4,16.4,6.0,0],[27,"03-08",33,18.0,19.5,5.7,0],[28,"03-08",396,10.7,10.0,1.6,0],[29,"03-10",109,24.1,23.6,15.5,0],[30,"03-10",291,16.9,16.5,6.2,0],[31,"03-10",469,18.6,22.6,7.5,0],[32,"03-11",94,15.5,16.8,5.8,0],[33,"03-12",458,20.7,19.5,7.0,0],[34,"03-15",88,15.1,18.6,9.3,0],[35,"03-16",631,22.0,21.6,18.5,0],[36,"03-17",376,11.5,12.0,2.3,0],[37,"03-18",178,13.5,14.0,4.2,0],[38,"03-23",189,29.0,28.5,7.4,0],[39,"03-23",330,29.0,28.9,10.4,0],[40,"03-24",87,null,null,null,0],[41,"03-28",227,22.9,23.4,5.9,0],[42,"03-29",133,16.2,32.2,37.8,0],[43,"03-29",714,29.9,21.3,2.9,0],[44,"03-30",370,21.2,29.7,9.8,0],[45,"03-31",198,14.2,13.5,3.2,0],[46,"04-01",23,22.8,29.0,7.3,0],[47,"04-01",132,10.7,10.7,1.1,0],[48,"04-02",102,20.8,30.0,6.6,0],[49,"04-02",213,20.6,20.0,17.3,0],[50,"04-05",407,22.5,22.3,19.7,0],[51,"04-05",648,23.9,25.4,8.5,0],[52,"04-05",200,30.4,29.5,9.1,0],[53,"04-06",804,28.2,27.3,7.1,0],[54,"04-07",734,25.3,28.9,9.9,0],[55,"04-08",603,23.8,24.9,6.5,0],[56,"04-08",462,13.5,13.4,5.9,0],[57,"04-09",337,19.0,20.4,6.6,0],[58,"04-11",1092,23.1,22.4,5.5,2],[59,"04-13",334,16.7,26.5,32.7,0],[60,"04-13",449,21.7,22.4,7.4,0],[61,"04-14",581,24.7,22.2,17.5,0],[62,"04-14",301,27.4,27.2,10.1,0],[63,"04-16",456,28.8,28.3,11.4,0],[64,"04-18",3685,25.7,26.7,30.8,1],[65,"04-18",2214,28.0,29.5,15.1,1],[66,"04-19",238,null,8.9,null,0],[67,"04-22",639,24.3,24.5,10.7,0],[68,"04-23",405,26.3,30.0,16.7,0],[69,"04-23",155,21.2,20.6,8.2,0],[70,"04-25",66,23.6,27.1,7.9,0],[71,"04-25",67,25.1,22.5,5.5,0],[72,"04-26",269,25.3,26.4,6.2,0],[73,"04-27",200,21.5,20.8,7.6,0],[74,"04-27",199,18.8,27.0,4.9,0],[75,"04-28",230,23.8,22.7,4.9,0],[76,"04-28",637,29.9,29.9,6.9,0],[77,"04-29",733,33.7,33.3,12.4,0],[78,"04-29",599,null,0.4,null,0],[79,"05-02",226,19.6,18.7,3.9,0],[80,"05-02",631,21.0,23.1,6.8,0],[81,"05-03",166,21.8,26.8,14.6,0],[82,"05-04",132,13.5,13.7,3.7,0],[83,"05-05",175,22.6,28.4,8.0,0],[84,"05-09",176,26.4,25.6,5.9,0],[85,"05-10",244,25.5,27.4,4.0,0],[86,"05-11",376,22.8,31.7,6.0,0],[87,"05-12",110,27.5,28.5,11.3,0],[88,"05-13",541,31.3,31.2,10.1,0],[89,"05-16",598,25.5,25.1,21.2,0],[90,"05-16",132,7.7,10.4,0.0,0],[91,"05-17",797,28.0,28.0,11.5,0],[92,"05-18",332,28.5,28.3,27.9,0],[93,"05-18",0,23.3,22.4,5.9,0],[94,"05-19",62,22.3,28.2,9.5,0],[95,"05-20",78,23.2,22.9,5.4,0],[96,"05-23",27,19.1,19.9,5.0,0],[97,"05-30",221,26.9,26.1,4.5,0],[98,"05-30",185,24.9,23.9,6.8,0],[99,"05-31",206,28.5,29.2,11.9,0],[100,"05-31",280,27.3,28.3,13.9,0],[101,"06-03",1033,21.1,26.7,5.4,2],[102,"06-03",199,33.5,33.6,6.0,0],[103,"06-05",116,20.9,20.0,8.7,0],[104,"06-07",167,19.3,29.0,11.1,0],[105,"06-07",133,28.0,19.9,14.0,0],[106,"06-07",80,26.9,26.0,5.8,0],[107,"06-10",44,26.5,26.3,10.6,0],[108,"06-13",895,25.1,22.6,5.3,1],[109,"06-14",1990,27.3,26.5,11.2,1],[110,"06-15",1727,27.5,27.1,9.7,1],[111,"06-16",870,13.6,19.7,3.5,0],[112,"06-18",111,18.7,23.4,2.7,0],[113,"06-21",55,26.9,26.5,14.9,0],[114,"06-24",84,30.0,29.8,11.0,0],[115,"06-24",106,24.2,30.1,4.9,0],[116,"06-25",199,22.4,31.7,12.2,0],[117,"06-28",282,23.4,22.8,9.7,0],[118,"06-28",131,12.7,25.6,6.1,0],[119,"06-29",203,25.6,23.1,18.8,0],[120,"06-29",198,25.5,28.7,10.0,0],[121,"06-30",66,15.7,28.3,38.1,0],[122,"06-30",219,29.6,24.9,8.5,0],[123,"07-01",167,22.7,22.2,13.9,0],[124,"07-04",133,22.8,22.3,28.9,0],[125,"07-05",283,21.9,26.0,21.1,0],[126,"07-12",768,15.1,14.6,6.7,0],[127,"07-12",665,18.0,17.2,9.5,0],[128,"07-12",65,17.0,15.8,10.0,0],[129,"07-13",136,8.9,11.5,1.3,0],[130,"07-13",398,13.3,14.9,4.8,0],[131,"07-13",176,11.3,11.2,1.8,0],[132,"07-14",274,12.1,13.4,4.4,0],[133,"07-15",267,13.5,13.0,3.3,0],[134,"07-18",293,14.1,15.0,5.5,0],[135,"07-18",298,13.6,14.1,4.2,0],[136,"07-19",0,18.6,18.6,4.3,0]];
+
+    const COMPARE = {"65":{"batch_idx":65,"lot":128800,"date":"04/18","full_date":"2022-04-18","ppm":2214,"defects":66,"total_qty":29814,"dur_m":239,"window":"04/19 01:24~05:24","q1_span":28.0,"q1_min":845.4,"q1_max":874.3,"cp_std":0.00495,"cp_min":0.4326,"cp_max":0.4792,"op_low_pct":15.1,"rule":"2min","n_pts":121,"clock":["01:24","01:26","01:28","01:30","01:32","01:34","01:36","01:38","01:40","01:42","01:44","01:46","01:48","01:50","01:52","01:54","01:56","01:58","02:00","02:02","02:04","02:06","02:08","02:10","02:12","02:14","02:16","02:18","02:20","02:22","02:24","02:26","02:28","02:30","02:32","02:34","02:36","02:38","02:40","02:42","02:44","02:46","02:48","02:50","02:52","02:54","02:56","02:58","03:00","03:02","03:04","03:06","03:08","03:10","03:12","03:14","03:16","03:18","03:20","03:22","03:24","03:26","03:28","03:30","03:32","03:34","03:36","03:38","03:40","03:42","03:44","03:46","03:48","03:50","03:52","03:54","03:56","03:58","04:00","04:02","04:04","04:06","04:08","04:10","04:12","04:14","04:16","04:18","04:20","04:22","04:24","04:26","04:28","04:30","04:32","04:34","04:36","04:38","04:40","04:42","04:44","04:46","04:48","04:50","04:52","04:54","04:56","04:58","05:00","05:02","05:04","05:06","05:08","05:10","05:12","05:14","05:16","05:18","05:20","05:22","05:24"],"q1":[849.4,851.7,853.9,855.8,857.4,858.4,858.9,859.2,859.7,860.7,859.8,859.2,860.0,859.8,858.9,859.1,860.0,860.5,860.3,860.1,858.9,859.0,860.3,861.3,858.6,857.4,857.2,858.2,859.3,859.9,859.9,859.5,859.5,859.8,860.0,860.8,861.4,859.1,858.1,858.7,859.4,860.5,863.7,869.4,873.2,873.3,870.0,864.3,858.4,858.8,863.7,864.1,858.0,849.7,846.2,845.5,846.3,848.0,850.1,852.3,854.8,858.6,860.4,858.8,855.3,853.7,854.2,855.9,858.7,863.1,861.0,855.8,854.2,856.6,856.9,856.8,859.7,862.9,860.2,857.4,857.6,857.3,856.4,858.3,858.0,858.1,859.3,860.6,862.9,860.4,857.8,856.9,859.8,859.1,858.6,860.8,863.2,859.4,857.5,856.6,856.0,856.9,858.4,861.5,865.0,866.4,860.7,855.7,853.1,852.2,853.2,855.9,863.3,871.6,874.1,873.9,872.4,870.3,867.9,865.5,863.6],"cp":[0.4506,0.4496,0.4503,0.4492,0.4503,0.4494,0.4496,0.4492,0.4498,0.4501,0.4494,0.4498,0.4498,0.4502,0.4504,0.4496,0.45,0.4506,0.449,0.4496,0.4511,0.4499,0.45,0.4503,0.45,0.4502,0.4502,0.4502,0.4505,0.4497,0.45,0.4502,0.4502,0.4509,0.4504,0.4499,0.4497,0.4498,0.4511,0.4515,0.442,0.4498,0.4499,0.4558,0.4506,0.4576,0.4386,0.4538,0.446,0.462,0.4548,0.4644,0.4521,0.4514,0.4442,0.4552,0.4489,0.4504,0.45,0.4494,0.4506,0.4502,0.4493,0.45,0.45,0.4501,0.4508,0.4513,0.4494,0.4501,0.4499,0.4516,0.4464,0.4494,0.4517,0.4495,0.45,0.4491,0.4513,0.4501,0.4507,0.4498,0.4519,0.4475,0.4496,0.4514,0.4494,0.4497,0.4495,0.451,0.4509,0.4488,0.4483,0.4517,0.4507,0.4492,0.4519,0.4495,0.4511,0.4484,0.4502,0.4467,0.4532,0.4516,0.4492,0.4498,0.4491,0.4519,0.4464,0.4423,0.4386,0.4338,0.4419,0.4486,0.4632,0.4611,0.4538,0.4515,0.454,0.4543,0.4506]},"64":{"batch_idx":64,"lot":128795,"date":"04/18","full_date":"2022-04-18","ppm":3685,"defects":55,"total_qty":14925,"dur_m":39,"window":"04/19 00:42~01:20","q1_span":25.7,"q1_min":848.7,"q1_max":874.9,"cp_std":0.00844,"cp_min":0.43,"cp_max":0.4812,"op_low_pct":30.8,"rule":"1min","n_pts":39,"clock":["00:42","00:43","00:44","00:45","00:46","00:47","00:48","00:49","00:50","00:51","00:52","00:53","00:54","00:55","00:56","00:57","00:58","00:59","01:00","01:01","01:02","01:03","01:04","01:05","01:06","01:07","01:08","01:09","01:10","01:11","01:12","01:13","01:14","01:15","01:16","01:17","01:18","01:19","01:20"],"q1":[860.6,859.2,857.7,856.5,855.9,856.1,856.9,857.6,858.9,861.1,862.1,861.3,860.1,859.3,858.2,856.9,856.3,856.6,857.1,858.1,860.0,863.8,868.7,872.3,874.1,874.9,874.9,874.6,874.0,873.1,872.0,870.5,868.4,864.6,859.4,855.1,852.3,850.1,848.7],"cp":[0.4531,0.4495,0.4498,0.4532,0.448,0.4472,0.4537,0.4485,0.4518,0.449,0.4492,0.4503,0.4485,0.4507,0.4479,0.436,0.43,0.4338,0.4392,0.4469,0.4499,0.4513,0.4461,0.4509,0.4538,0.4553,0.4812,0.469,0.459,0.4519,0.4539,0.4501,0.4507,0.451,0.448,0.4538,0.4488,0.447,0.4383]},"109":{"batch_idx":109,"lot":140920,"date":"06/14","full_date":"2022-06-14","ppm":1990,"defects":120,"total_qty":60290,"dur_m":401,"window":"06/14 16:05~22:45","q1_span":27.3,"q1_min":844.6,"q1_max":875.6,"cp_std":0.0034,"cp_min":0.4313,"cp_max":0.4669,"op_low_pct":11.2,"rule":"3min","n_pts":135,"clock":["16:03","16:06","16:09","16:12","16:15","16:18","16:21","16:24","16:27","16:30","16:33","16:36","16:39","16:42","16:45","16:48","16:51","16:54","16:57","17:00","17:03","17:06","17:09","17:12","17:15","17:18","17:21","17:24","17:27","17:30","17:33","17:36","17:39","17:42","17:45","17:48","17:51","17:54","17:57","18:00","18:03","18:06","18:09","18:12","18:15","18:18","18:21","18:24","18:27","18:30","18:33","18:36","18:39","18:42","18:45","18:48","18:51","18:54","18:57","19:00","19:03","19:06","19:09","19:12","19:15","19:18","19:21","19:24","19:27","19:30","19:33","19:36","19:39","19:42","19:45","19:48","19:51","19:54","19:57","20:00","20:03","20:06","20:09","20:12","20:15","20:18","20:21","20:24","20:27","20:30","20:33","20:36","20:39","20:42","20:45","20:48","20:51","20:54","20:57","21:00","21:03","21:06","21:09","21:12","21:15","21:18","21:21","21:24","21:27","21:30","21:33","21:36","21:39","21:42","21:45","21:48","21:51","21:54","21:57","22:00","22:03","22:06","22:09","22:12","22:15","22:18","22:21","22:24","22:27","22:30","22:33","22:36","22:39","22:42","22:45"],"q1":[859.9,858.7,857.8,859.1,860.1,860.3,859.5,862.5,858.9,855.6,857.9,857.9,858.7,859.0,859.2,860.3,860.0,860.1,859.9,859.9,859.3,863.0,863.0,856.3,854.5,856.3,859.1,860.1,857.7,857.8,859.6,861.8,870.1,873.5,872.0,868.9,865.4,861.6,857.1,848.1,845.4,847.5,849.2,852.9,856.5,857.9,857.8,859.8,866.6,860.7,853.3,852.0,855.1,856.6,858.1,859.0,858.4,860.2,861.7,856.6,859.8,867.7,860.9,854.5,856.1,856.8,856.7,859.1,859.7,856.7,856.5,858.1,859.3,860.9,859.4,858.5,858.8,860.0,861.3,859.3,858.1,859.4,860.6,860.2,858.5,859.9,866.2,862.5,857.6,862.3,860.0,853.4,853.6,856.1,857.4,862.1,865.4,856.4,851.8,853.4,855.2,857.3,858.8,859.2,859.5,860.3,861.0,857.6,857.6,859.9,861.3,857.9,856.4,858.7,858.9,860.3,860.7,858.6,857.6,859.1,861.6,863.4,856.9,854.5,858.4,856.9,856.2,858.0,867.7,875.1,874.5,868.8,857.3,851.5,852.1],"cp":[0.4507,0.4496,0.4502,0.4509,0.4502,0.4508,0.4501,0.4497,0.4509,0.4496,0.4501,0.4505,0.4495,0.4501,0.4493,0.45,0.4488,0.45,0.4495,0.4484,0.4519,0.4503,0.4496,0.4527,0.4522,0.4506,0.4498,0.4501,0.4503,0.4497,0.4472,0.4508,0.4509,0.4514,0.4506,0.4507,0.4508,0.4507,0.449,0.4504,0.4452,0.4534,0.448,0.452,0.4489,0.4498,0.4512,0.4511,0.4507,0.452,0.4502,0.4511,0.4492,0.4505,0.4499,0.45,0.4506,0.4493,0.4484,0.4505,0.451,0.4503,0.45,0.4437,0.4545,0.4497,0.4493,0.45,0.4469,0.4553,0.451,0.4508,0.4508,0.4502,0.4498,0.4497,0.4502,0.4505,0.45,0.4503,0.4498,0.4499,0.4499,0.449,0.4498,0.4491,0.4501,0.4495,0.4532,0.4529,0.4574,0.4384,0.4557,0.4494,0.4524,0.4503,0.4505,0.4512,0.4487,0.4506,0.4499,0.4498,0.4506,0.4498,0.4497,0.4497,0.4497,0.4496,0.4492,0.4501,0.4497,0.4496,0.4497,0.4505,0.4501,0.4506,0.4506,0.4501,0.4502,0.4503,0.45,0.4503,0.4511,0.4488,0.4511,0.4513,0.4449,0.452,0.4499,0.4532,0.4487,0.4506,0.4505,0.4464,0.456]},"77":{"batch_idx":77,"lot":131711,"date":"04/29","full_date":"2022-04-29","ppm":733,"defects":22,"total_qty":29994,"dur_m":153,"window":"04/30 00:15~02:47","q1_span":33.7,"q1_min":841.4,"q1_max":875.7,"cp_std":0.00181,"cp_min":0.4432,"cp_max":0.4568,"op_low_pct":12.4,"rule":"1min","n_pts":153,"clock":["00:15","00:16","00:17","00:18","00:19","00:20","00:21","00:22","00:23","00:24","00:25","00:26","00:27","00:28","00:29","00:30","00:31","00:32","00:33","00:34","00:35","00:36","00:37","00:38","00:39","00:40","00:41","00:42","00:43","00:44","00:45","00:46","00:47","00:48","00:49","00:50","00:51","00:52","00:53","00:54","00:55","00:56","00:57","00:58","00:59","01:00","01:01","01:02","01:03","01:04","01:05","01:06","01:07","01:08","01:09","01:10","01:11","01:12","01:13","01:14","01:15","01:16","01:17","01:18","01:19","01:20","01:21","01:22","01:23","01:24","01:25","01:26","01:27","01:28","01:29","01:30","01:31","01:32","01:33","01:34","01:35","01:36","01:37","01:38","01:39","01:40","01:41","01:42","01:43","01:44","01:45","01:46","01:47","01:48","01:49","01:50","01:51","01:52","01:53","01:54","01:55","01:56","01:57","01:58","01:59","02:00","02:01","02:02","02:03","02:04","02:05","02:06","02:07","02:08","02:09","02:10","02:11","02:12","02:13","02:14","02:15","02:16","02:17","02:18","02:19","02:20","02:21","02:22","02:23","02:24","02:25","02:26","02:27","02:28","02:29","02:30","02:31","02:32","02:33","02:34","02:35","02:36","02:37","02:38","02:39","02:40","02:41","02:42","02:43","02:44","02:45","02:46","02:47"],"q1":[858.8,858.9,859.2,859.7,859.9,859.9,860.1,860.3,860.4,860.3,860.1,860.0,860.0,859.9,859.9,860.0,860.1,860.1,860.1,860.0,860.0,860.0,859.9,859.8,859.8,859.9,860.0,860.1,860.2,860.2,860.1,860.0,859.9,859.9,859.9,860.0,860.1,860.1,860.2,860.2,860.3,861.1,862.5,862.3,860.8,859.5,858.3,857.3,856.8,856.8,857.2,857.8,858.7,859.9,861.7,864.9,868.5,871.4,872.5,871.6,867.8,862.4,857.8,854.4,852.3,851.0,850.4,850.3,850.5,851.0,851.6,852.3,853.2,854.1,854.8,855.6,856.3,857.1,857.8,858.4,858.8,859.1,859.3,859.9,860.6,860.4,859.6,859.5,860.4,859.9,858.8,857.9,857.5,857.7,858.5,860.2,860.8,860.2,859.3,858.5,858.1,858.1,858.4,858.9,859.4,859.9,860.3,860.5,860.5,860.5,860.5,859.9,859.2,858.7,858.7,859.3,860.2,860.4,860.4,860.1,859.7,859.6,860.5,863.4,868.2,872.1,874.4,875.5,875.7,875.4,874.7,873.8,872.8,871.6,870.4,869.1,867.7,866.0,863.5,859.2,853.1,848.2,844.9,842.9,841.9,841.4,841.5,841.9,842.5,843.3,844.1,845.1,846.1],"cp":[0.4496,0.4498,0.4499,0.4494,0.4509,0.45,0.4492,0.4501,0.449,0.4472,0.453,0.4498,0.4491,0.45,0.451,0.4488,0.4513,0.4492,0.4502,0.4494,0.451,0.45,0.4498,0.4498,0.4497,0.4517,0.448,0.4509,0.4502,0.4503,0.4494,0.4508,0.4499,0.449,0.4506,0.4491,0.4501,0.4503,0.45,0.4495,0.4504,0.4504,0.4495,0.45,0.4493,0.4497,0.4522,0.4492,0.4476,0.4492,0.4468,0.4478,0.4518,0.4533,0.4564,0.4538,0.4508,0.4503,0.4501,0.4512,0.4515,0.4535,0.4507,0.4502,0.4495,0.4486,0.4502,0.4552,0.45,0.4509,0.4494,0.4498,0.4493,0.4498,0.4498,0.4496,0.4497,0.4493,0.4499,0.4509,0.449,0.4492,0.4504,0.4513,0.4488,0.4506,0.4494,0.4506,0.4495,0.4515,0.4498,0.4496,0.4509,0.4493,0.4503,0.4496,0.4508,0.4493,0.4503,0.4502,0.4503,0.4485,0.4524,0.4488,0.4506,0.4503,0.4497,0.4497,0.4506,0.4494,0.4499,0.4507,0.4501,0.4499,0.4502,0.4496,0.4499,0.4463,0.4432,0.4504,0.4515,0.4488,0.4512,0.4513,0.4504,0.4487,0.4518,0.4487,0.4561,0.4536,0.4475,0.4535,0.4514,0.4566,0.4568,0.4539,0.4531,0.4523,0.4511,0.4504,0.4499,0.4505,0.4517,0.4483,0.4454,0.45,0.4525,0.4495,0.4497,0.4503,0.4496,0.4501,0.4498]},"102":{"batch_idx":102,"lot":138938,"date":"06/03","full_date":"2022-06-03","ppm":199,"defects":6,"total_qty":30087,"dur_m":232,"window":"06/03 20:31~00:22","q1_span":33.5,"q1_min":841.5,"q1_max":876.1,"cp_std":0.00215,"cp_min":0.4372,"cp_max":0.4635,"op_low_pct":6.0,"rule":"2min","n_pts":117,"clock":["20:30","20:32","20:34","20:36","20:38","20:40","20:42","20:44","20:46","20:48","20:50","20:52","20:54","20:56","20:58","21:00","21:02","21:04","21:06","21:08","21:10","21:12","21:14","21:16","21:18","21:20","21:22","21:24","21:26","21:28","21:30","21:32","21:34","21:36","21:38","21:40","21:42","21:44","21:46","21:48","21:50","21:52","21:54","21:56","21:58","22:00","22:02","22:04","22:06","22:08","22:10","22:12","22:14","22:16","22:18","22:20","22:22","22:24","22:26","22:28","22:30","22:32","22:34","22:36","22:38","22:40","22:42","22:44","22:46","22:48","22:50","22:52","22:54","22:56","22:58","23:00","23:02","23:04","23:06","23:08","23:10","23:12","23:14","23:16","23:18","23:20","23:22","23:24","23:26","23:28","23:30","23:32","23:34","23:36","23:38","23:40","23:42","23:44","23:46","23:48","23:50","23:52","23:54","23:56","23:58","00:00","00:02","00:04","00:06","00:08","00:10","00:12","00:14","00:16","00:18","00:20","00:22"],"q1":[845.3,842.5,841.6,842.4,844.5,846.6,849.7,851.4,853.2,856.0,857.9,856.3,855.9,856.8,859.5,860.4,857.5,856.1,856.7,859.1,862.6,860.5,855.9,853.6,853.5,855.3,856.9,859.0,860.1,860.3,858.8,859.0,865.3,866.8,859.5,854.3,852.1,851.9,852.8,854.3,856.1,857.7,858.8,858.7,858.6,859.8,860.3,860.3,859.7,859.0,859.9,863.9,864.6,859.7,855.4,853.7,854.2,856.2,857.3,858.3,860.4,862.2,858.7,856.2,855.8,857.3,861.9,860.5,856.2,854.2,854.2,855.7,857.3,858.4,858.6,858.8,860.0,860.7,860.7,858.9,857.8,857.9,859.0,860.8,860.6,858.7,858.1,858.7,859.7,860.3,860.1,860.4,863.1,860.7,857.0,856.8,860.4,857.9,855.4,854.9,855.7,857.7,859.0,859.2,860.2,858.8,858.3,862.0,870.8,875.4,875.9,874.3,870.0,859.5,851.5,849.1,847.7],"cp":[0.4509,0.4492,0.4497,0.4501,0.4499,0.4496,0.4493,0.4502,0.4499,0.4495,0.4495,0.4496,0.4499,0.4501,0.4503,0.4495,0.4508,0.4507,0.4504,0.4505,0.4492,0.4496,0.4518,0.4478,0.4515,0.4502,0.4498,0.4507,0.4488,0.4482,0.4529,0.4516,0.4483,0.4505,0.4519,0.4477,0.4518,0.4515,0.4505,0.4496,0.4493,0.4488,0.45,0.4503,0.4487,0.45,0.4494,0.4501,0.4473,0.4524,0.4513,0.4492,0.4502,0.453,0.4474,0.4518,0.4506,0.4493,0.4505,0.4495,0.4504,0.4496,0.45,0.4502,0.451,0.4502,0.45,0.4501,0.4513,0.4482,0.4507,0.45,0.4499,0.4496,0.4501,0.4494,0.4501,0.4496,0.4487,0.4505,0.4498,0.4495,0.4503,0.4504,0.4498,0.4498,0.451,0.4499,0.4498,0.4507,0.4496,0.45,0.4489,0.4509,0.4523,0.4488,0.4526,0.4501,0.4506,0.4497,0.4503,0.4502,0.4499,0.4497,0.4464,0.4487,0.4521,0.45,0.4498,0.4511,0.4595,0.4513,0.4503,0.4498,0.45,0.4454,0.4556]}};
+
+    const SIM_RULES = [{"id":"A1","group":"A","name":"소입2존 ±3σ (1점, -80m)","short":"소입2존 ±3σ","c_hit":5,"c_pct":100.0,"s_hit":2,"n_hit":102,"n_tot":103,"far_pct":99.0,"per_day":3.17,"events":276,"days":87,"leads":"#64(+90m) #65(+320m) #108(+610m) #109(+381m) #110(+251m)"},{"id":"A2","group":"A","name":"소입1존 ±3σ (1점, -80m)","short":"소입1존 ±3σ","c_hit":5,"c_pct":100.0,"s_hit":2,"n_hit":100,"n_tot":103,"far_pct":97.1,"per_day":3.03,"events":264,"days":87,"leads":"#64(+95m) #65(+320m) #108(+610m) #109(+386m) #110(+251m)"},{"id":"A3","group":"A","name":"건조2존 ±3σ (1점, 출구0m)","short":"건조2존 ±3σ(출구)","c_hit":5,"c_pct":100.0,"s_hit":2,"n_hit":103,"n_tot":104,"far_pct":99.0,"per_day":2.94,"events":256,"days":87,"leads":"#64(+15m) #65(+240m) #108(+700m) #109(+476m) #110(+246m)"},{"id":"A4","group":"A","name":"소입2존 ±4σ (2점연속, -80m)","short":"소입2존 ±4σ 2연속","c_hit":5,"c_pct":100.0,"s_hit":1,"n_hit":41,"n_tot":103,"far_pct":39.8,"per_day":1.03,"events":90,"days":87,"leads":"#64(+85m) #65(+205m) #108(+605m) #109(+356m) #110(+246m)"},{"id":"A5","group":"A","name":"소입1존 비모수 (P0.1~99.9)","short":"소입1존 비모수","c_hit":5,"c_pct":100.0,"s_hit":2,"n_hit":74,"n_tot":103,"far_pct":71.8,"per_day":1.49,"events":130,"days":87,"leads":"#64(+90m) #65(+230m) #108(+610m) #109(+381m) #110(+251m)"},{"id":"A6","group":"A","name":"1분 CP 0.450±0.015 (-80m)","short":"1분 CP ±0.015","c_hit":5,"c_pct":100.0,"s_hit":1,"n_hit":50,"n_tot":102,"far_pct":49.0,"per_day":1.11,"events":97,"days":87,"leads":"#64(+102m) #65(+222m) #108(+513m) #109(+293m) #110(+95m)"},{"id":"A7","group":"A","name":"복합: 소입1존±3σ & CP±4σ","short":"복합 Q1±3σ&CP±4σ","c_hit":3,"c_pct":60.0,"s_hit":1,"n_hit":40,"n_tot":103,"far_pct":38.8,"per_day":0.78,"events":68,"days":87,"leads":"#64(미탐) #65(+230m) #108(+610m) #109(+481m) #110(미탐)"},{"id":"B1","group":"B","name":"소입2존 3월 ±3σ (1점)","short":"3월 소입2존 ±3σ","c_hit":5,"c_pct":100.0,"s_hit":2,"n_hit":71,"n_tot":83,"far_pct":85.5,"per_day":1.96,"events":139,"days":71,"leads":"#64(+90m) #65(+320m) #108(+610m) #109(+381m) #110(+251m)"},{"id":"B2","group":"B","name":"소입2존 3월 ±3σ (2점연속)","short":"3월 2연속","c_hit":0,"c_pct":0.0,"s_hit":0,"n_hit":16,"n_tot":83,"far_pct":19.3,"per_day":0.56,"events":40,"days":71,"leads":"#64(미탐) #65(미탐) #108(미탐) #109(미탐) #110(미탐)"},{"id":"B3","group":"B","name":"소입2존 3월 비모수","short":"3월 소입2존 비모수","c_hit":0,"c_pct":0.0,"s_hit":0,"n_hit":8,"n_tot":83,"far_pct":9.6,"per_day":0.2,"events":14,"days":71,"leads":"#64(미탐) #65(미탐) #108(미탐) #109(미탐) #110(미탐)"},{"id":"B4","group":"B","name":"소입1존 3월 비모수","short":"소입1존 3월 비모수","c_hit":3,"c_pct":60.0,"s_hit":0,"n_hit":39,"n_tot":83,"far_pct":47.0,"per_day":0.73,"events":52,"days":71,"leads":"#64(+90m) #65(+90m) #108(미탐) #109(+91m) #110(미탐)"},{"id":"B5","group":"B","name":"2시간 롤링 온도폭 >= 3월 P95 (27.8°C)","short":"2h롤링 P95","c_hit":2,"c_pct":40.0,"s_hit":0,"n_hit":23,"n_tot":82,"far_pct":28.0,"per_day":0.61,"events":43,"days":71,"leads":"#64(미탐) #65(+210m) #108(미탐) #109(+362m) #110(미탐)"},{"id":"B6","group":"B","name":"1분 CP 3월 비모수 ([0.420, 0.471])","short":"3월 CP 비모수","c_hit":2,"c_pct":40.0,"s_hit":1,"n_hit":21,"n_tot":82,"far_pct":25.6,"per_day":0.49,"events":35,"days":71,"leads":"#64(+92m) #65(+222m) #108(미탐) #109(미탐) #110(미탐)"}];
+
+    const state = {
+      tab: "sim",
+      simFilter: "all",
+      hoverSim: null,
+      accId: "65",
+      normId: "77",
+      hoverCmp: { tAcc: -1, tNorm: -1, cpAcc: -1, cpNorm: -1 },
+      align: "80",
+      thr: 25.0,
+      hoverScatter: null,
+      batchId: "64",
+      lag: 76,
+      hoverZoom: -1,
+      hoverLag: -1,
+    };
+
+    function getTheme() {
+      const s = getComputedStyle(document.documentElement);
+      const get = (name, fb) => (s.getPropertyValue(name).trim() || fb);
+      return {
+        fg: get("--foreground", "#e2e8f0"),
+        muted: get("--muted-foreground", "#94a3b8"),
+        border: get("--border", "#334155"),
+        card: get("--card", "#1e293b"),
+        bg: get("--background", "#0f172a"),
+        primary: get("--primary", "#60a5fa"),
+        success: get("--success", "#34d399"),
+        warning: get("--warning", "#fbbf24"),
+        error: get("--error", "#f87171"),
+        c1: get("--chart-1", "#f97316"),
+        c2: get("--chart-2", "#38bdf8"),
+        c3: get("--chart-3", "#34d399"),
+      };
+    }
+
+    function prepCanvas(canvas, cssHeight) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.parentElement.clientWidth || 640;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      canvas.style.height = cssHeight + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h: cssHeight };
+    }
+
+    function pearson(a, b) {
+      let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, n = 0;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] == null || b[i] == null) continue;
+        sx += a[i]; sy += b[i];
+        sxx += a[i] * a[i]; syy += b[i] * b[i];
+        sxy += a[i] * b[i];
+        n++;
+      }
+      if (n < 5) return 0;
+      const num = n * sxy - sx * sy;
+      const den = Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+      return den > 0 ? num / den : 0;
+    }
+
+    function drawZoom() {
+      const canvas = document.getElementById("canvas-zoom");
+      const { ctx, w, h } = prepCanvas(canvas, 270);
+      const t = getTheme();
+      const z = DATA[state.batchId].zoom;
+      const n = z.clock.length;
+
+      const pad = { top: 28, right: 54, bottom: 32, left: 56 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const yMinT = 842, yMaxT = 880;
+      const yMinO = 0, yMaxO = 105;
+
+      const xOf = (i) => pad.left + (i / (n - 1)) * pw;
+      const yT = (v) => pad.top + ph - ((v - yMinT) / (yMaxT - yMinT)) * ph;
+      const yO = (v) => pad.top + ph - ((v - yMinO) / (yMaxO - yMinO)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines (Temp ticks)
+      ctx.font = "12px system-ui, -apple-system, sans-serif";
+      const tTicks = [845, 855, 860, 865, 875];
+      tTicks.forEach((tv) => {
+        const y = yT(tv);
+        ctx.save();
+        ctx.strokeStyle = tv === 860 ? t.muted : t.border;
+        ctx.lineWidth = tv === 860 ? 1.2 : 0.7;
+        if (tv === 860) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = t.muted;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tv + "°C", pad.left - 8, y);
+      });
+
+      // Right axis (OP %)
+      [0, 50, 100].forEach((ov) => {
+        const y = yO(ov);
+        ctx.fillStyle = t.c2;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ov + "%", pad.left + pw + 8, y);
+      });
+
+      // X axis ticks
+      const step = Math.max(1, Math.floor(n / 6));
+      ctx.fillStyle = t.muted;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let i = 0; i < n; i += step) {
+        ctx.fillText(z.clock[i], xOf(i), pad.top + ph + 10);
+      }
+
+      // Shaded low-OP zone (< 15%)
+      let inLow = false, lowStart = 0;
+      for (let i = 0; i <= n; i++) {
+        const isLow = i < n && z.op1[i] < 15;
+        if (isLow && !inLow) { inLow = true; lowStart = i; }
+        if (!isLow && inLow) {
+          inLow = false;
+          ctx.save();
+          ctx.fillStyle = t.c2;
+          ctx.globalAlpha = 0.08;
+          ctx.fillRect(xOf(lowStart), pad.top, xOf(i - 1) - xOf(lowStart), ph);
+          ctx.restore();
+        }
+      }
+
+      // OP line (dashed)
+      ctx.save();
+      ctx.strokeStyle = t.c2;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      z.op1.forEach((v, i) => {
+        const x = xOf(i), y = yO(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Temp line (solid)
+      ctx.save();
+      ctx.strokeStyle = t.c1;
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      z.q1.forEach((v, i) => {
+        const x = xOf(i), y = yT(v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Key markers
+      z.markers.forEach((m) => {
+        const x = xOf(m.idx);
+        const isOp = m.type.startsWith("op");
+        const y = isOp ? yO(z.op1[m.idx]) : yT(z.q1[m.idx]);
+        const col = isOp ? t.c2 : t.c1;
+
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = t.card;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Label placement
+        ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+        let lx = x;
+        let ly = y - 14;
+        if (m.type === "op_low") { ly = y - 14; lx = Math.max(pad.left + 64, x); }
+        if (m.type === "t_high") { ly = pad.top + 8; lx = Math.min(pad.left + pw - 75, x + 22); }
+        if (m.type === "op_high") { ly = pad.top + 10; lx = Math.min(pad.left + pw - 68, x + 24); }
+        if (m.type === "t_low") { ly = y + 16; lx = Math.min(pad.left + pw - 74, x + 10); }
+
+        const tw = ctx.measureText(m.label).width;
+        const bx = Math.max(pad.left + 2, Math.min(pad.left + pw - tw - 12, lx - tw / 2 - 6));
+        const by = Math.max(4, Math.min(pad.top + ph - 20, ly - 10));
+
+        ctx.fillStyle = t.card;
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw + 12, 20, 5);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = t.fg;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(m.label, bx + 6, by + 10);
+        ctx.restore();
+      });
+
+      // Hover crosshair
+      if (state.hoverZoom >= 0 && state.hoverZoom < n) {
+        const i = state.hoverZoom;
+        const x = xOf(i);
+        ctx.save();
+        ctx.strokeStyle = t.muted;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + ph);
+        ctx.stroke();
+        ctx.restore();
+
+        [
+          { y: yT(z.q1[i]), col: t.c1 },
+          { y: yO(z.op1[i]), col: t.c2 },
+        ].forEach((pt) => {
+          ctx.fillStyle = pt.col;
+          ctx.beginPath();
+          ctx.arc(x, pt.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        document.getElementById("readout-zoom").textContent =
+          `${z.clock[i]}  |  온도 ${z.q1[i].toFixed(1)}°C  ·  OP ${z.op1[i].toFixed(1)}%`;
+      }
+    }
+
+    function getLagSeries() {
+      const l = DATA[state.batchId].lag;
+      const L = state.lag;
+      const n = l.n;
+      const qArr = [], dArr = [], qClock = [], dClock = [];
+      if (l.mode === "forward") {
+        for (let i = 0; i < n; i++) {
+          qArr.push(l.q2[i]);
+          qClock.push(l.clock[i]);
+          dArr.push(l.d2[i + L] ?? null);
+          dClock.push(l.clock[i + L] ?? "");
+        }
+      } else {
+        const i0 = l.i0;
+        for (let i = 0; i < n; i++) {
+          qArr.push(l.q2[i0 - L + i] ?? null);
+          qClock.push(l.clock[i0 - L + i] ?? "");
+          dArr.push(l.d2[i0 + i]);
+          dClock.push(l.clock[i0 + i]);
+        }
+      }
+      return { qArr, dArr, qClock, dClock, n };
+    }
+
+    function drawLag() {
+      const canvas = document.getElementById("canvas-lag");
+      const { ctx, w, h } = prepCanvas(canvas, 270);
+      const t = getTheme();
+      const { qArr, dArr, qClock, dClock, n } = getLagSeries();
+      const r = pearson(qArr, dArr);
+
+      // Update badge & hint
+      const badge = document.getElementById("corr-badge");
+      badge.textContent = `상관 r = ${r >= 0 ? "+" : ""}${r.toFixed(2)}`;
+      const hint = document.getElementById("lag-hint");
+      if (r >= 0.8) {
+        badge.style.color = t.success;
+        badge.style.borderColor = t.success;
+        hint.textContent = "두 파형이 거의 1:1로 겹칩니다! (빈 컨베이어 이동 시차)";
+      } else if (r <= -0.4) {
+        badge.style.color = t.error;
+        badge.style.borderColor = t.error;
+        hint.textContent = "봉우리와 골짜기가 정반대로 엇갈린 구간 (반주기 충돌)";
+      } else {
+        badge.style.color = t.muted;
+        badge.style.borderColor = t.border;
+        hint.textContent = state.lag === 0 ? "시간을 맞추지 않으면 서로 무관해 보입니다" : "슬라이더를 76분 근처로 맞춰 보세요";
+      }
+
+      document.getElementById("lag-val").textContent = `${state.lag}분`;
+      document.getElementById("lag-desc").textContent = DATA[state.batchId].lag.anchorDesc;
+
+      // Preset button highlight
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        const active = Number(btn.dataset.lag) === state.lag;
+        btn.style.borderColor = active ? t.primary : t.border;
+        btn.style.color = active ? t.primary : t.fg;
+        btn.style.fontWeight = active ? "700" : "500";
+      });
+
+      const pad = { top: 20, right: 60, bottom: 32, left: 60 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const qMin = 856.5, qMax = 863.0;
+      const dMin = 98.0, dMax = 101.6;
+
+      const xOf = (i) => pad.left + (i / (n - 1)) * pw;
+      const yQ = (v) => pad.top + ph - ((v - qMin) / (qMax - qMin)) * ph;
+      const yD = (v) => pad.top + ph - ((v - dMin) / (dMax - dMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px system-ui, -apple-system, sans-serif";
+
+      // Horizontal grid + left/right ticks
+      [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
+        const y = pad.top + ph * (1 - f);
+        const qv = qMin + (qMax - qMin) * f;
+        const dv = dMin + (dMax - dMin) * f;
+
+        ctx.save();
+        ctx.strokeStyle = f === 0.5 ? t.muted : t.border;
+        ctx.lineWidth = f === 0.5 ? 1 : 0.7;
+        if (f === 0.5) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = t.c1;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(qv.toFixed(1) + "°", pad.left - 8, y);
+
+        ctx.fillStyle = t.c3;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(dv.toFixed(1) + "°", pad.left + pw + 8, y);
+      });
+
+      // X ticks
+      const step = Math.max(1, Math.floor(n / 6));
+      ctx.fillStyle = t.muted;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const labelClock = DATA[state.batchId].lag.mode === "forward" ? qClock : dClock;
+      for (let i = 0; i < n; i += step) {
+        ctx.fillText(labelClock[i] || "", xOf(i), pad.top + ph + 10);
+      }
+
+      // Draw line helper
+      function drawSeries(arr, yFn, color, width) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        let started = false;
+        arr.forEach((v, i) => {
+          if (v == null) { started = false; return; }
+          const x = xOf(i), y = yFn(v);
+          if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawSeries(qArr, yQ, t.c1, 2.4);
+      drawSeries(dArr, yD, t.c3, 2.4);
+
+      if (state.hoverLag >= 0 && state.hoverLag < n) {
+        const i = state.hoverLag;
+        const x = xOf(i);
+        ctx.save();
+        ctx.strokeStyle = t.muted;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + ph);
+        ctx.stroke();
+        ctx.restore();
+
+        if (qArr[i] != null) {
+          ctx.fillStyle = t.c1;
+          ctx.beginPath();
+          ctx.arc(x, yQ(qArr[i]), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (dArr[i] != null) {
+          ctx.fillStyle = t.c3;
+          ctx.beginPath();
+          ctx.arc(x, yD(dArr[i]), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const qs = qArr[i] != null ? `${qClock[i]} ${qArr[i].toFixed(2)}°C` : "-";
+        const ds = dArr[i] != null ? `${dClock[i]} ${dArr[i].toFixed(2)}°C` : "-";
+        document.getElementById("readout-lag").textContent = `소입(${qs})  ↔  건조(${ds})`;
+      }
+    }
+
+    function drawScatter136() {
+      const canvas = document.getElementById("canvas-scatter");
+      if (!canvas || state.tab !== "136") return;
+      const { ctx, w, h } = prepCanvas(canvas, 310);
+      const t = getTheme();
+
+      const xIdx = state.align === "80" ? 3 : 4;
+      const thr = state.thr;
+
+      // Update live score pills
+      let cHit = 0, sHit = 0, nHit = 0, nTot = 0;
+      LOTS.forEach((row) => {
+        const xv = row[xIdx];
+        if (xv == null) return;
+        if (row[6] === 1) { if (xv >= thr) cHit++; }
+        else if (row[6] === 2) { if (xv >= thr) sHit++; }
+        else { nTot++; if (xv >= thr) nHit++; }
+      });
+      document.getElementById("thr-val").textContent = thr.toFixed(1) + "°C";
+      document.getElementById("thr-stats").innerHTML = `
+        <span class="px-2 py-0.5 rounded border" style="border-color:${t.error};color:${t.error}">연속사고 ${cHit}/5</span>
+        <span class="px-2 py-0.5 rounded border" style="border-color:${t.warning};color:${t.warning}">단발 ${sHit}/3</span>
+        <span class="px-2 py-0.5 rounded border" style="border-color:${t.border};color:${t.muted}">정상 오경보 ${nHit}/${nTot} (${((nHit/nTot)*100).toFixed(1)}%)</span>
+      `;
+
+      // Align button styles
+      ["raw", "80"].forEach((k) => {
+        const b = document.getElementById("align-" + k);
+        const on = state.align === k;
+        b.style.background = on ? t.primary : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : t.muted;
+      });
+
+      const pad = { top: 20, right: 24, bottom: 38, left: 62 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const xMin = 6, xMax = 35;
+      const yMin = 0, yMax = 4000;
+      const xOf = (v) => pad.left + ((v - xMin) / (xMax - xMin)) * pw;
+      const yOf = (v) => pad.top + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px system-ui, -apple-system, sans-serif";
+
+      // Alarm zone shading (>= thr)
+      const tx = xOf(thr);
+      ctx.save();
+      ctx.fillStyle = t.error;
+      ctx.globalAlpha = 0.06;
+      ctx.fillRect(tx, pad.top, pad.left + pw - tx, ph);
+      ctx.restore();
+
+      // Y grid & labels
+      [0, 1000, 2000, 3000, 4000].forEach((yv) => {
+        const y = yOf(yv);
+        ctx.strokeStyle = t.border;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+
+        ctx.fillStyle = t.muted;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(yv.toLocaleString(), pad.left - 8, y);
+      });
+
+      // X ticks
+      [10, 15, 20, 25, 30, 35].forEach((xv) => {
+        const x = xOf(xv);
+        ctx.fillStyle = t.muted;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(xv + "°C", x, pad.top + ph + 10);
+      });
+
+      // Vertical threshold line
+      ctx.save();
+      ctx.strokeStyle = t.primary;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(tx, pad.top);
+      ctx.lineTo(tx, pad.top + ph);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw dots (normal first, then single3, then cluster5 on top)
+      let nearest = null, bestD = 16;
+      const ordered = [...LOTS].sort((a, b) => a[6] - b[6]);
+      ordered.forEach((row) => {
+        const xv = row[xIdx];
+        if (xv == null) return;
+        const px = xOf(xv), py = yOf(row[2]);
+        if (state.hoverScatter) {
+          const d = Math.hypot(px - state.hoverScatter.x, py - state.hoverScatter.y);
+          if (d < bestD) { bestD = d; nearest = { row, px, py }; }
+        }
+        const g = row[6];
+        ctx.save();
+        if (g === 0) {
+          ctx.fillStyle = t.c2;
+          ctx.globalAlpha = 0.45;
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const col = g === 1 ? t.error : t.warning;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = t.card;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = col;
+          ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+          ctx.textAlign = px > pad.left + pw - 50 ? "right" : "left";
+          ctx.textBaseline = "middle";
+          const dx = px > pad.left + pw - 50 ? -9 : 9;
+          const dy = row[0] === 109 ? -10 : (row[0] === 110 ? 10 : 0);
+          ctx.fillText("#" + row[0], px + dx, py + dy);
+        }
+        ctx.restore();
+      });
+
+      if (nearest) {
+        const r = nearest.row;
+        ctx.save();
+        ctx.strokeStyle = t.fg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(nearest.px, nearest.py, 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        const opTxt = r[5] != null ? ` · OP<20% ${r[5]}%` : "";
+        document.getElementById("readout-136").textContent =
+          `#${r[0]} (${r[1]}) | ${r[2].toLocaleString()} PPM | 온도폭 ${r[xIdx]}°C${opTxt}`;
+      }
+    }
+
+    function drawCompareSeries(canvasId, lotObj, opts) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || state.tab !== "compare") return;
+      const { ctx, w, h } = prepCanvas(canvas, 220);
+      const t = getTheme();
+      const arr = lotObj[opts.field];
+      const n = arr.length;
+      const pad = { top: 16, right: 16, bottom: 28, left: 52 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const xOf = (i) => pad.left + (n <= 1 ? pw / 2 : (i / (n - 1)) * pw);
+      const yOf = (v) => pad.top + ph - ((v - opts.yMin) / (opts.yMax - opts.yMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px system-ui, -apple-system, sans-serif";
+
+      // Optional target band shading
+      if (opts.band) {
+        const ybTop = yOf(opts.band[1]);
+        const ybBot = yOf(opts.band[0]);
+        ctx.save();
+        ctx.fillStyle = t.muted;
+        ctx.globalAlpha = 0.12;
+        ctx.fillRect(pad.left, ybTop, pw, ybBot - ybTop);
+        ctx.restore();
+      }
+
+      // Horizontal grid & Y labels
+      opts.ticks.forEach((tv) => {
+        const y = yOf(tv);
+        ctx.save();
+        ctx.strokeStyle = tv === opts.target ? t.muted : t.border;
+        ctx.lineWidth = tv === opts.target ? 1.2 : 0.7;
+        if (tv === opts.target) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = t.muted;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(opts.fmtTick(tv), pad.left - 7, y);
+      });
+
+      // X ticks
+      const xIdxs = [0, Math.floor((n - 1) / 3), Math.floor(((n - 1) * 2) / 3), n - 1];
+      ctx.fillStyle = t.muted;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      xIdxs.forEach((idx, k) => {
+        if (k === 0) ctx.textAlign = "left";
+        else if (k === xIdxs.length - 1) ctx.textAlign = "right";
+        else ctx.textAlign = "center";
+        ctx.fillText(lotObj.clock[idx], xOf(idx), pad.top + ph + 8);
+      });
+
+      // Line series
+      ctx.save();
+      ctx.strokeStyle = opts.color;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      let started = false;
+      arr.forEach((v, i) => {
+        if (v == null) { started = false; return; }
+        const x = xOf(i), y = yOf(v);
+        if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Hover crosshair
+      const hi = state.hoverCmp[opts.hoverKey];
+      const roEl = document.getElementById(opts.readoutId);
+      if (hi >= 0 && hi < n && arr[hi] != null) {
+        const x = xOf(hi), y = yOf(arr[hi]);
+        ctx.save();
+        ctx.strokeStyle = t.muted;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + ph);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = opts.color;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = t.bg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        roEl.textContent = `${lotObj.clock[hi]} · ${opts.fmtVal(arr[hi])}`;
+      } else {
+        roEl.textContent = "마우스로 수치 확인";
+      }
+    }
+
+    function updateCompareUI() {
+      const t = getTheme();
+      ["65", "64", "109"].forEach((id) => {
+        const b = document.getElementById("acc-" + id);
+        const on = state.accId === id;
+        b.style.background = on ? t.error : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : t.muted;
+      });
+      ["77", "102"].forEach((id) => {
+        const b = document.getElementById("norm-" + id);
+        const on = state.normId === id;
+        b.style.background = on ? t.c2 : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : t.muted;
+      });
+
+      const acc = COMPARE[state.accId];
+      const nrm = COMPARE[state.normId];
+      const fmtMetrics = (o) =>
+        `${o.ppm.toLocaleString()} PPM · 불량 ${o.defects}개 · 온도폭 ${o.q1_span.toFixed(1)}°C · CP std ${o.cp_std.toFixed(5)} · OP<20% ${o.op_low_pct.toFixed(1)}%`;
+
+      document.getElementById("acc-metrics").textContent = fmtMetrics(acc);
+      document.getElementById("norm-metrics").textContent = fmtMetrics(nrm);
+      document.getElementById("lbl-t-acc").textContent = `#${acc.batch_idx} 사고 (${acc.date} · ${acc.window})`;
+      document.getElementById("lbl-t-norm").textContent = `#${nrm.batch_idx} 정상 (${nrm.date} · ${nrm.window})`;
+      document.getElementById("lbl-cp-acc").textContent = `#${acc.batch_idx} 사고 · CP std ${acc.cp_std.toFixed(5)}`;
+      document.getElementById("lbl-cp-norm").textContent = `#${nrm.batch_idx} 정상 · CP std ${nrm.cp_std.toFixed(5)}`;
+    }
+
+    function drawCompareAll() {
+      if (state.tab !== "compare") return;
+      const t = getTheme();
+      const acc = COMPARE[state.accId];
+      const nrm = COMPARE[state.normId];
+      updateCompareUI();
+
+      drawCompareSeries("canvas-cmp-t-acc", acc, {
+        field: "q1", yMin: 840, yMax: 880, target: 860,
+        ticks: [840, 850, 860, 870, 880],
+        fmtTick: (v) => v + "°",
+        fmtVal: (v) => v.toFixed(1) + "°C",
+        color: t.error, hoverKey: "tAcc", readoutId: "readout-cmp-t-acc",
+      });
+      drawCompareSeries("canvas-cmp-t-norm", nrm, {
+        field: "q1", yMin: 840, yMax: 880, target: 860,
+        ticks: [840, 850, 860, 870, 880],
+        fmtTick: (v) => v + "°",
+        fmtVal: (v) => v.toFixed(1) + "°C",
+        color: t.c2, hoverKey: "tNorm", readoutId: "readout-cmp-t-norm",
+      });
+      drawCompareSeries("canvas-cmp-cp-acc", acc, {
+        field: "cp", yMin: 0.425, yMax: 0.485, target: 0.450,
+        band: [0.440, 0.460],
+        ticks: [0.43, 0.44, 0.45, 0.46, 0.47, 0.48],
+        fmtTick: (v) => v.toFixed(2),
+        fmtVal: (v) => v.toFixed(4),
+        color: t.error, hoverKey: "cpAcc", readoutId: "readout-cmp-cp-acc",
+      });
+      drawCompareSeries("canvas-cmp-cp-norm", nrm, {
+        field: "cp", yMin: 0.425, yMax: 0.485, target: 0.450,
+        band: [0.440, 0.460],
+        ticks: [0.43, 0.44, 0.45, 0.46, 0.47, 0.48],
+        fmtTick: (v) => v.toFixed(2),
+        fmtVal: (v) => v.toFixed(4),
+        color: t.c2, hoverKey: "cpNorm", readoutId: "readout-cmp-cp-norm",
+      });
+    }
+
+    function getFilteredSimRules() {
+      if (state.simFilter === "all") return SIM_RULES;
+      return SIM_RULES.filter((r) => r.group === state.simFilter);
+    }
+
+    function renderSimTable() {
+      const t = getTheme();
+      const tbody = document.getElementById("sim-tbody");
+      if (!tbody) return;
+      const rows = getFilteredSimRules();
+      tbody.innerHTML = rows.map((r) => {
+        const grpCol = r.group === "A" ? t.c1 : t.c2;
+        const grpLbl = r.group === "A" ? "A (1~2월)" : "B (3월)";
+        const hitCol = r.c_hit === 5 ? t.success : (r.c_hit === 0 ? t.error : t.warning);
+        return `
+          <tr class="border-b border-[var(--border)]">
+            <td class="py-2 px-2 whitespace-nowrap font-semibold" style="color:${grpCol}">${grpLbl}</td>
+            <td class="py-2 px-2 whitespace-nowrap font-medium">${r.name}</td>
+            <td class="py-2 px-2 text-right font-mono font-bold whitespace-nowrap" style="color:${hitCol}">${r.c_hit}/5</td>
+            <td class="py-2 px-2 text-right font-mono whitespace-nowrap">${r.n_hit}/${r.n_tot} (${r.far_pct.toFixed(1)}%)</td>
+            <td class="py-2 px-2 text-right font-mono whitespace-nowrap">${r.per_day.toFixed(2)}건</td>
+            <td class="py-2 px-2 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${r.leads}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function drawSimChart() {
+      const canvas = document.getElementById("canvas-sim");
+      if (!canvas || state.tab !== "sim") return;
+      const { ctx, w, h } = prepCanvas(canvas, 300);
+      const t = getTheme();
+
+      // Filter button styling
+      ["all", "A", "B"].forEach((k) => {
+        const b = document.getElementById("simf-" + k);
+        const on = state.simFilter === k;
+        b.style.background = on ? t.primary : "transparent";
+        b.style.color = on ? "var(--primary-foreground)" : t.muted;
+      });
+
+      renderSimTable();
+
+      const pad = { top: 26, right: 26, bottom: 42, left: 60 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const xOf = (v) => pad.left + (v / 105) * pw;
+      const yOf = (v) => pad.top + ph - ((v + 6) / 114) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px system-ui, -apple-system, sans-serif";
+
+      // Target zone (X: 0~15%, Y: 80~100%)
+      const tx0 = xOf(0), tx1 = xOf(15);
+      const ty0 = yOf(100), ty1 = yOf(80);
+      ctx.save();
+      ctx.fillStyle = t.success;
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(tx0, ty0, tx1 - tx0, ty1 - ty0);
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = t.success;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(tx0, ty0, tx1 - tx0, ty1 - ty0);
+      ctx.fillStyle = t.success;
+      ctx.font = "700 12px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("현장 목표 구역 (비어 있음!)", tx0 + 2, ty0 - 5);
+      ctx.restore();
+
+      // Grid & ticks
+      [0, 20, 40, 60, 80, 100].forEach((yv) => {
+        const y = yOf(yv);
+        ctx.strokeStyle = t.border;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + pw, y);
+        ctx.stroke();
+
+        ctx.fillStyle = t.muted;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(yv + "%", pad.left - 8, y);
+      });
+
+      [0, 20, 40, 60, 80, 100].forEach((xv) => {
+        const x = xOf(xv);
+        ctx.strokeStyle = t.border;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + ph);
+        ctx.stroke();
+
+        ctx.fillStyle = t.muted;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(xv + "%", x, pad.top + ph + 8);
+      });
+
+      // Axis labels
+      ctx.fillStyle = t.muted;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText("정상 로트 오경보율 (낮을수록 좋음 → 왼쪽)", pad.left + pw / 2, pad.top + ph + 24);
+
+      // Key point label offsets to avoid overlap
+      const labelCfg = {
+        A1: { text: "소입2존 ±3σ (A1·A3)", dx: -8, dy: 16, align: "right" },
+        A4: { text: "소입2존 ±4σ 2연속", dx: 0, dy: -11, align: "center" },
+        A6: { text: "1분 CP ±0.015", dx: 6, dy: 15, align: "left" },
+        A5: { text: "소입1존 비모수", dx: -4, dy: -11, align: "center" },
+        B1: { text: "3월 ±3σ", dx: 0, dy: -11, align: "center" },
+        B4: { text: "소입1존 3월 비모수", dx: 8, dy: 4, align: "left" },
+        B5: { text: "2h롤링 P95", dx: 9, dy: -4, align: "left" },
+        B6: { text: "3월 CP 비모수", dx: 0, dy: 16, align: "center" },
+        B2: { text: "3월 2연속", dx: 8, dy: -8, align: "left" },
+        B3: { text: "3월 소입2존 비모수", dx: 0, dy: 16, align: "left" },
+      };
+
+      const rules = getFilteredSimRules();
+      let nearest = null, bestD = 18;
+      rules.forEach((r) => {
+        // Tiny horizontal jitter only for A1/A3 exact tie on canvas rendering
+        const xVal = r.id === "A3" ? r.far_pct + 0.6 : r.far_pct;
+        const px = xOf(xVal), py = yOf(r.c_pct);
+        if (state.hoverSim) {
+          const d = Math.hypot(px - state.hoverSim.x, py - state.hoverSim.y);
+          if (d < bestD) { bestD = d; nearest = { r, px, py }; }
+        }
+        const col = r.group === "A" ? t.c1 : t.c2;
+        ctx.save();
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = t.card;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        const lc = labelCfg[r.id];
+        if (lc) {
+          ctx.fillStyle = t.fg;
+          ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+          ctx.textAlign = lc.align;
+          ctx.textBaseline = "middle";
+          ctx.fillText(lc.text, px + lc.dx, py + lc.dy);
+        }
+        ctx.restore();
+      });
+
+      const roEl = document.getElementById("readout-sim");
+      if (nearest) {
+        const r = nearest.r;
+        ctx.save();
+        ctx.strokeStyle = t.fg;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(nearest.px, nearest.py, 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        roEl.textContent = `${r.short} | 사고 ${r.c_hit}/5 | 오경보 ${r.far_pct.toFixed(1)}% | 일평균 ${r.per_day.toFixed(2)}건 | ${r.leads}`;
+      } else {
+        roEl.textContent = "점 위에 마우스를 올려 상세 성적을 확인하세요";
+      }
+    }
+
+    function updateTabs() {
+      const t = getTheme();
+      ["sim", "compare", "136", "wave"].forEach((id) => {
+        const btn = document.getElementById("tab-" + id);
+        const view = document.getElementById("view-" + id);
+        const on = state.tab === id;
+        btn.style.background = on ? t.primary : "transparent";
+        btn.style.color = on ? "var(--primary-foreground)" : t.muted;
+        view.classList.toggle("hidden", !on);
+      });
+      const subMap = {
+        sim: "Phase I → Phase II 실시간 관리도 13개 규칙 성적표 (사후 끼워맞추기 없음)",
+        compare: "-80분 정렬 · 사고 로트 vs 고진폭 정상 로트 (온도 & CP 파형 비교)",
+        "136": "136개 전체 로트 · 빈 컨베이어 & 80분 시간 정렬 검증",
+        wave: "배치 #64·#99 · 빈 컨베이어 열지연 & 76분 이동 시차",
+      };
+      document.getElementById("header-sub").textContent = subMap[state.tab];
+    }
+
+    function updateBatchButtons() {
+      const t = getTheme();
+      ["64", "99"].forEach((id) => {
+        const btn = document.getElementById("btn-" + id);
+        const active = state.batchId === id;
+        btn.style.background = active ? t.primary : "transparent";
+        btn.style.color = active ? "var(--primary-foreground)" : t.muted;
+      });
+      document.getElementById("batch-meta").textContent = DATA[state.batchId].meta;
+    }
+
+    function renderAll() {
+      updateTabs();
+      if (state.tab === "sim") {
+        drawSimChart();
+      } else if (state.tab === "compare") {
+        drawCompareAll();
+      } else if (state.tab === "136") {
+        drawScatter136();
+      } else {
+        updateBatchButtons();
+        drawZoom();
+        drawLag();
+      }
+    }
+
+    // Event bindings
+    ["sim", "compare", "136", "wave"].forEach((id) => {
+      document.getElementById("tab-" + id).addEventListener("click", () => {
+        state.tab = id;
+        renderAll();
+      });
+    });
+
+    ["all", "A", "B"].forEach((k) => {
+      document.getElementById("simf-" + k).addEventListener("click", () => {
+        state.simFilter = k;
+        state.hoverSim = null;
+        drawSimChart();
+      });
+    });
+
+    const simCanvas = document.getElementById("canvas-sim");
+    simCanvas.addEventListener("mousemove", (e) => {
+      const rect = simCanvas.getBoundingClientRect();
+      state.hoverSim = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      drawSimChart();
+    });
+    simCanvas.addEventListener("mouseleave", () => {
+      state.hoverSim = null;
+      drawSimChart();
+    });
+
+    ["65", "64", "109"].forEach((id) => {
+      document.getElementById("acc-" + id).addEventListener("click", () => {
+        state.accId = id;
+        state.hoverCmp.tAcc = -1;
+        state.hoverCmp.cpAcc = -1;
+        drawCompareAll();
+      });
+    });
+
+    ["77", "102"].forEach((id) => {
+      document.getElementById("norm-" + id).addEventListener("click", () => {
+        state.normId = id;
+        state.hoverCmp.tNorm = -1;
+        state.hoverCmp.cpNorm = -1;
+        drawCompareAll();
+      });
+    });
+
+    [
+      { cid: "canvas-cmp-t-acc", key: "tAcc", getLen: () => COMPARE[state.accId].n_pts },
+      { cid: "canvas-cmp-t-norm", key: "tNorm", getLen: () => COMPARE[state.normId].n_pts },
+      { cid: "canvas-cmp-cp-acc", key: "cpAcc", getLen: () => COMPARE[state.accId].n_pts },
+      { cid: "canvas-cmp-cp-norm", key: "cpNorm", getLen: () => COMPARE[state.normId].n_pts },
+    ].forEach(({ cid, key, getLen }) => {
+      const c = document.getElementById(cid);
+      c.addEventListener("mousemove", (e) => {
+        const rect = c.getBoundingClientRect();
+        const f = Math.max(0, Math.min(1, (e.clientX - rect.left - 52) / (rect.width - 68)));
+        const idx = Math.round(f * (getLen() - 1));
+        if (key === "tAcc" || key === "cpAcc") {
+          state.hoverCmp.tAcc = idx;
+          state.hoverCmp.cpAcc = idx;
+        } else {
+          state.hoverCmp.tNorm = idx;
+          state.hoverCmp.cpNorm = idx;
+        }
+        drawCompareAll();
+      });
+      c.addEventListener("mouseleave", () => {
+        if (key === "tAcc" || key === "cpAcc") {
+          state.hoverCmp.tAcc = -1;
+          state.hoverCmp.cpAcc = -1;
+        } else {
+          state.hoverCmp.tNorm = -1;
+          state.hoverCmp.cpNorm = -1;
+        }
+        drawCompareAll();
+      });
+    });
+
+    ["raw", "80"].forEach((k) => {
+      document.getElementById("align-" + k).addEventListener("click", () => {
+        state.align = k;
+        drawScatter136();
+      });
+    });
+
+    document.getElementById("thr-slider").addEventListener("input", (e) => {
+      state.thr = Number(e.target.value);
+      drawScatter136();
+    });
+
+    const scCanvas = document.getElementById("canvas-scatter");
+    scCanvas.addEventListener("mousemove", (e) => {
+      const rect = scCanvas.getBoundingClientRect();
+      state.hoverScatter = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      drawScatter136();
+    });
+    scCanvas.addEventListener("mouseleave", () => {
+      state.hoverScatter = null;
+      document.getElementById("readout-136").textContent = "점 위에 마우스를 올려 로트 상세를 확인하세요";
+      drawScatter136();
+    });
+    ["64", "99"].forEach((id) => {
+      document.getElementById("btn-" + id).addEventListener("click", () => {
+        state.batchId = id;
+        state.hoverZoom = -1;
+        state.hoverLag = -1;
+        document.getElementById("readout-zoom").textContent = "그래프 위에 마우스를 올려 보세요";
+        document.getElementById("readout-lag").textContent = "마우스를 올려 두 시각의 온도를 비교하세요";
+        renderAll();
+      });
+    });
+
+    const slider = document.getElementById("lag-slider");
+    slider.addEventListener("input", (e) => {
+      state.lag = Number(e.target.value);
+      drawLag();
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lag = Number(btn.dataset.lag);
+        slider.value = state.lag;
+        drawLag();
+      });
+    });
+
+    function bindHover(canvasId, padLeft, padRight, getLen, onIdx, onLeave) {
+      const c = document.getElementById(canvasId);
+      c.addEventListener("mousemove", (e) => {
+        const rect = c.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const pw = rect.width - padLeft - padRight;
+        const f = Math.max(0, Math.min(1, (x - padLeft) / pw));
+        const idx = Math.round(f * (getLen() - 1));
+        onIdx(idx);
+      });
+      c.addEventListener("mouseleave", onLeave);
+    }
+
+    bindHover(
+      "canvas-zoom", 56, 54,
+      () => DATA[state.batchId].zoom.clock.length,
+      (idx) => { state.hoverZoom = idx; drawZoom(); },
+      () => { state.hoverZoom = -1; drawZoom(); }
+    );
+
+    bindHover(
+      "canvas-lag", 60, 60,
+      () => DATA[state.batchId].lag.n,
+      (idx) => { state.hoverLag = idx; drawLag(); },
+      () => { state.hoverLag = -1; drawLag(); }
+    );
+
+    window.addEventListener("themechange", renderAll);
+    const ro = new ResizeObserver(() => renderAll());
+    ro.observe(document.body);
+    renderAll();
+  </script>
+</body>
+</html>
