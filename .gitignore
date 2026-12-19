@@ -19,3 +19,7 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Personal interview & resume notes (private)
+INTERVIEW_NOTES.md
+notes/

@@ -42,6 +42,8 @@ KAMP 공식 가이드북 흐름도(`공급기 → 소입로 → 소입탱크 →
 
 ## 3. 136개 로트 전체 검증: 시간 정렬, 일상성, 다중검정 경계
 
+![-80분 시간 정렬 및 136개 로트 빈 컨베이어 검증](./assets/01_alignment_136lots.png)
+
 ### 3.1 로트 연속성과 `-80분` 정렬이 꼭 필요한 이유
 - 인접 로트 간 공백을 확인하면 **135개 전환 중 99회(73.3%)가 2시간 이상 가동 중단**, 31회(23.0%)가 10분 이하 연속 가동이었다. 로트 시작 직전 80분이 비어 있는 로트도 `101 / 136개`다.
 - 그럼에도 **`-80분` 정렬이 필요한 이유**는 평균 로트 가동시간이 **`6.13시간`**이기 때문이다. MES가 출구 시각 기준으로 `배정번호`를 일괄 태깅하므로, 정렬하지 않으면 로트 **뒤쪽 80분**(마무리 투입 중단 또는 다음 로트 기록)이 그대로 섞인다. (`-80분` 커버리지 50% 이상: `118 / 136개`, 80% 이상: `75 / 136개`)
@@ -76,6 +78,8 @@ KAMP 공식 가이드북 흐름도(`공급기 → 소입로 → 소입탱크 →
 ---
 
 ## 4. `Phase I → Phase II` 실시간 관리도 13개 규칙 성적표
+
+![Phase I → Phase II 실시간 관리도 13개 규칙 성적표](./assets/02_phase1_phase2_tradeoff.png)
 
 사후 끼워맞추기 없이 과거 정상 구간만으로 기준선을 고정해 미래 구간에 스트리밍 적용했다. (`30분` 내 연속 경보는 1건으로 병합, 리드타임 `+분`은 해당 로트 배출 종료 `t1` 대비 선행 시간)
 
@@ -125,4 +129,5 @@ KAMP 공식 가이드북 흐름도(`공급기 → 소입로 → 소입탱크 →
   - `src/01_time_alignment_and_empty_conveyor.py` — CCF 시차 복원, 로트 연속성, 136로트 `-80분` 정렬 및 90개 지표 다중검정 점검
   - `src/02_phase1_phase2_backtest.py` — 리크 없는 `Phase I → Phase II` 13개 규칙 스트리밍 성적표
   - `src/03_build_charts.py` (`shared/chart_builder.py` 사용) → [`report/01_alignment_and_136lots.html`](./01_alignment_and_136lots.html), [`report/02_phase1_phase2_tradeoff.html`](./02_phase1_phase2_tradeoff.html)
+  - `src/04_export_github_images.py` → GitHub 미리보기 PNG (`report/assets/01_alignment_136lots.png`, `02_phase1_phase2_tradeoff.png`)
   - 4탭 인터랙티브 탐색기(시차 슬라이더 · 136로트 임계선 · 사고 vs 정상 파형 · 성적표): [`report/03_interactive_explorer.html`](./03_interactive_explorer.html)

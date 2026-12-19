@@ -15,9 +15,17 @@
 | **02.** [`02-capability-and-sampling`](./02-capability-and-sampling/README.md) | 비정규 $P_{pk}$ 착시와 사후 샘플링 검사의 실제 방어력은? | 고첨도 PID 분포에서 정규 $P_{pk}$가 이탈률 **40~187배 과소예측** (ISO 22514로 보정), `n=100, c=0` 사후 샘플링은 최악 로트 `#64` **69.0% 통과** | [검증서](./02-capability-and-sampling/report/REPORT.md) |
 | **03.** [`03-time-alignment-and-early-warning`](./03-time-alignment-and-early-warning/README.md) | 2시간 연속 라인의 80분 시차를 복원하면 입구 센서로 대형 사고를 미리 차단할 수 있는가? | `소입로 → 건조로 +76~77분` 복원, 빈 컨베이어(93.4% 일상)·`-80분` 정렬 상관 복원(`+0.067→+0.248`). 단, `Phase I→II` 13개 규칙 모두 **목표 구역 진입 실패**(`1~2월 ±3σ` 로트 오경보 97~99%, 확률 누적 `1−0.96^72=94.7%`) → **이중 알람 계층 + 4M 데이터 보강** 제안 | [검증서](./03-time-alignment-and-early-warning/report/REPORT.md) · [탐색기](./03-time-alignment-and-early-warning/report/03_interactive_explorer.html) |
 
+## 핵심 결과 미리보기 (Episode 3)
+> **인터랙티브 리포트 전체 보기 (GitHub Pages):** https://dongwonmoon.github.io/quality-spc-lab/ *(Settings → Pages에서 `main / (root)` 활성화 시 전체 HTML 차트 즉시 열람)*
+
+![-80분 시간 정렬 및 136개 로트 빈 컨베이어 검증](./03-time-alignment-and-early-warning/report/assets/01_alignment_136lots.png)
+
+![Phase I → Phase II 실시간 관리도 13개 규칙 성적표](./03-time-alignment-and-early-warning/report/assets/02_phase1_phase2_tradeoff.png)
+
 ## 저장소 구조
 ```text
 quality-spc-lab/
+├── index.html                            # GitHub Pages 인터랙티브 리포트 갤러리
 ├── 01-heat-treatment-spc/                # 1편: Laney p', 1초 자기상관 SPC 교정 (완료)
 ├── 02-capability-and-sampling/           # 2편: ISO 22514 비모수 Ppk, 초기하 OC곡선 백테스트 (완료)
 ├── 03-time-alignment-and-early-warning/  # 3편: 80분 시차 복원, 빈 컨베이어, Phase I→II 성적표 (완료)
