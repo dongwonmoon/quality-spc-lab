@@ -15,8 +15,28 @@ html = f"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <style>
+  :root {{
+    --background: #303446;
+    --card: #292c3c;
+    --popover: #232634;
+    --popover-foreground: #c6d0f5;
+    --secondary: #414559;
+    --border: #414559;
+    --foreground: #c6d0f5;
+    --muted-foreground: #a5adce;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+    --chart-1: #ef9f76;
+    --chart-2: #8caaee;
+    --chart-3: #a6d189;
+    --success: #a6d189;
+    --warning: #e5c890;
+    --destructive: #e78284;
+    --destructive-surface: rgba(231, 130, 132, 0.14);
+  }}
   * {{ box-sizing: border-box; }}
-  body {{ margin: 0; padding: 0; font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif); color: var(--foreground); }}
+  html {{ background: var(--background); }}
+  body {{ max-width: 960px; margin: 0 auto; padding: 18px 16px 28px; background: var(--background); font-family: var(--font-sans); color: var(--foreground); -webkit-font-smoothing: antialiased; }}
   .card {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px 10px 14px; margin-bottom: 10px; }}
   .h {{ font-size: 12.5px; font-weight: 700; margin: 0 0 3px 0; }}
   .sub {{ font-size: 10.5px; color: var(--muted-foreground); margin: 0 0 8px 0; }}
